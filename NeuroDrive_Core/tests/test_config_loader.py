@@ -142,7 +142,7 @@ def _():
 def _():
     limpiar_cache()
     config = cargar_config()
-    assert config.actuadores.buzzer_gpio_pin == 18
+    assert config.actuadores.buzzer_gpio_pin == 13
 
 
 # =============================================================================
@@ -293,7 +293,7 @@ fsm:
         assert config.fsm.tiempo_para_bajar_estado_seg == 90
         # Las demas tienen defaults
         assert config.wearable.timeout_ack_leve_seg == 30.0
-        assert config.actuadores.buzzer_gpio_pin == 18
+        assert config.actuadores.buzzer_gpio_pin == 13
     finally:
         yaml_path.unlink()
 

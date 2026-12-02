@@ -10,7 +10,7 @@ Dos modos:
 
   2. HARDWARE REAL (hace sonar el buzzer en la Pi):
         python -m NeuroDrive_Core.actuadores.test_buzzer --real
-        python -m NeuroDrive_Core.actuadores.test_buzzer --real --pin 18
+        python -m NeuroDrive_Core.actuadores.test_buzzer --real --pin 13
      Usa BackendLgpio. Suena una secuencia de beeps para verificar la
      conexion fisica y que el gpiochip detectado es el correcto.
 """
@@ -69,7 +69,7 @@ def _cmd(tipo, dur_ms=0, inten=80):
 def _buzzer_simulado(dur_corto_ms=40, dur_largo_ms=80):
     backend = BackendSimuladoGPIO()
     buz = ActuadorBuzzer(
-        pin=18, backend=backend,
+        pin=13, backend=backend,
         dur_corto_ms=dur_corto_ms, dur_largo_ms=dur_largo_ms,
     )
     return buz, backend
@@ -297,7 +297,7 @@ def correr_smoke_real(pin: int) -> int:
 
 if __name__ == "__main__":
     if "--real" in sys.argv:
-        pin = 18
+        pin = 13
         if "--pin" in sys.argv:
             try:
                 pin = int(sys.argv[sys.argv.index("--pin") + 1])

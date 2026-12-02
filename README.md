@@ -22,7 +22,7 @@ flowchart LR
         VISION[Programa de visión<br/>NeuroDrive_Vision]
         CORE[Núcleo<br/>main.py + NeuroDrive_Core]
         VISION -- cola POSIX<br/>/neurodrive_vision --> CORE
-        CORE --> BUZZER[Buzzer GPIO 18]
+        CORE --> BUZZER[Buzzer GPIO 13]
     end
 
     PULSERA[Pulsera ESP32-S3<br/>192.168.4.20]

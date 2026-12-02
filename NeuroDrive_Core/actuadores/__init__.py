@@ -5,7 +5,7 @@ Cada actuador implementa la interfaz ActuadorBase (definida en
 NeuroDrive_Core.despachador) y es gobernado por el DespachadorComandos.
 
 Actuadores:
-  - buzzer: alarma sonora local por GPIO (buzzer activo, pin BCM 18).
+  - buzzer: alarma sonora local por GPIO (buzzer activo, pin BCM 13).
   - (proximos) wearable, voz.
 """
 

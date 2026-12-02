@@ -406,12 +406,44 @@ class ConfigIdentificadoresSeccion:
 @dataclass
 class ConfigActuadoresSeccion:
     """Seccion [actuadores] del config.yaml."""
-    buzzer_gpio_pin: int = 18
+    buzzer_gpio_pin: int = 13
 
     def __post_init__(self) -> None:
         if not (0 <= self.buzzer_gpio_pin <= 40):
             raise ConfigError(
                 f"buzzer_gpio_pin fuera de rango BCM [0,40]: {self.buzzer_gpio_pin}"
+            )
+
+
+@dataclass
+class ConfigVozSeccion:
+    """Seccion [voz] del config.yaml (asistente "Neuro", Rol A).
+
+    Las rutas relativas se resuelven desde la raiz del repo (main.py).
+    """
+    habilitada: bool = True
+    voz: str = "es_AR-daniela-high"
+    length_scale: float = 1.0
+    volumen: float = 1.0
+    silencio_entre_frases_s: float = 0.35
+    dispositivo: str = "plughw:CARD=wm8960soundcard"
+    dir_voces: str = "Neuro_voz/voces"
+    dir_cache: str = "Neuro_voz/cache"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.habilitada, bool):
+            raise ConfigError(f"voz.habilitada debe ser true/false: {self.habilitada!r}")
+        for nombre in ("voz", "dispositivo", "dir_voces", "dir_cache"):
+            val = getattr(self, nombre)
+            if not val or not isinstance(val, str):
+                raise ConfigError(f"voz.{nombre} debe ser un string no vacio")
+        if not (0.5 <= self.length_scale <= 2.5):
+            raise ConfigError(f"voz.length_scale fuera de [0.5, 2.5]: {self.length_scale}")
+        if not (0.0 < self.volumen <= 3.0):
+            raise ConfigError(f"voz.volumen fuera de (0, 3]: {self.volumen}")
+        if not (0.0 <= self.silencio_entre_frases_s <= 2.0):
+            raise ConfigError(
+                f"voz.silencio_entre_frases_s fuera de [0, 2]: {self.silencio_entre_frases_s}"
             )
 
 
@@ -468,6 +500,7 @@ class Config:
         default_factory=ConfigIdentificadoresSeccion
     )
     actuadores: ConfigActuadoresSeccion = field(default_factory=ConfigActuadoresSeccion)
+    voz: ConfigVozSeccion = field(default_factory=ConfigVozSeccion)
     logging: ConfigLoggingSeccion = field(default_factory=ConfigLoggingSeccion)
     sesion: ConfigSesionSeccion = field(default_factory=ConfigSesionSeccion)
 
@@ -624,6 +657,7 @@ def cargar_config(
         ("red", ConfigRedSeccion),
         ("identificadores", ConfigIdentificadoresSeccion),
         ("actuadores", ConfigActuadoresSeccion),
+        ("voz", ConfigVozSeccion),
         ("logging", ConfigLoggingSeccion),
         ("sesion", ConfigSesionSeccion),
     )
@@ -705,6 +739,7 @@ __all__ = [
     "ConfigRedSeccion",
     "ConfigIdentificadoresSeccion",
     "ConfigActuadoresSeccion",
+    "ConfigVozSeccion",
     "ConfigLoggingSeccion",
     "ConfigSesionSeccion",
     "cargar_config",

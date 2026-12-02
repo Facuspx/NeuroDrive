@@ -44,3 +44,5 @@ NeuroDrive_Firmware/build/
 NeuroDrive_Firmware/sdkconfig.old
 NeuroDrive_Firmware/managed_components/
 NeuroDrive_Firmware/dependencies.lock
+Neuro_voz/voces/
+Neuro_voz/cache/

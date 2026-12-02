@@ -5,7 +5,7 @@ NeuroDrive - Orquestador principal (main.py)
 
 Levanta el lado Core completo del sistema y lo deja corriendo:
 
-    Gestor -> PreFSM -> FSM -> Despachador -> [Buzzer, Wearable]
+    Gestor -> PreFSM -> FSM -> Despachador -> [Buzzer, Wearable, voz]
                                                    ^
                           ReceptorWearable (UDP -> cola) alimenta al Gestor
 
@@ -33,6 +33,8 @@ Opciones:
     --sin-buzzer          No registrar el buzzer (si no esta conectado)
     --buzzer-simulado     Usar un buzzer simulado (para probar sin GPIO)
     --sin-wearable        No levantar actuador ni receptor del wearable
+    --sin-voz             No registrar el actuador de voz (Neuro_voz)
+    --voz-simulada        Voz simulada: registra los comandos, no suena
     --wearable-ip IP      Sobrescribe config.red.ip_wearable (ej: 127.0.0.1
                           para probar contra el simulador local)
     --sesion-nueva        No retomar la sesion anterior: iniciar en NORMAL
@@ -59,6 +61,7 @@ try:
 except Exception:
     pass
 
+from common.contratos import TipoComandoActuador
 from NeuroDrive_Core.config_loader import cargar_config
 from NeuroDrive_Core.gestor_eventos import GestorEventos
 from NeuroDrive_Core.pre_fsm import PreFSM
@@ -69,7 +72,7 @@ from NeuroDrive_Core.persistencia_sesion import PersistenciaSesion, resolver_arr
 from NeuroDrive_Core.actuadores.buzzer import ActuadorBuzzer
 from NeuroDrive_Wearable.actuador_wearable import ActuadorWearable
 from NeuroDrive_Wearable.receptor_wearable import ReceptorWearable
-
+from Neuro_voz.actuador_voz import construir_actuador_voz
 
 # Raiz del proyecto: las rutas relativas del config se resuelven contra ella,
 # no contra el directorio desde el que se lance el programa.
@@ -97,6 +100,8 @@ def main(argv=None) -> int:
     parser.add_argument("--sin-buzzer", action="store_true")
     parser.add_argument("--buzzer-simulado", action="store_true")
     parser.add_argument("--sin-wearable", action="store_true")
+    parser.add_argument("--sin-voz", action="store_true")
+    parser.add_argument("--voz-simulada", action="store_true")
     parser.add_argument("--wearable-ip", type=str, default=None)
     parser.add_argument("--sesion-nueva", action="store_true",
                         help="No retomar la sesion anterior; iniciar en NORMAL")
@@ -119,6 +124,10 @@ def main(argv=None) -> int:
     print(f"  Cola vision:    {config.ipc.cola_vision}")
     print(f"  Cola wearable:  {config.ipc.cola_wearable}")
     print(f"  Buzzer GPIO:    {config.actuadores.buzzer_gpio_pin}")
+    estado_voz = ("deshabilitada" if (args.sin_voz or not config.voz.habilitada)
+                  else "simulada" if args.voz_simulada
+                  else f"{config.voz.voz} -> {config.voz.dispositivo}")
+    print(f"  Voz:            {estado_voz}")
     print(f"  Wearable:       {ip_wearable}:{config.red.puerto_udp_envio} (envio) "
           f"/ :{config.red.puerto_udp_escucha} (escucha)")
 
@@ -157,6 +166,17 @@ def main(argv=None) -> int:
     elif not args.sin_buzzer:
         despachador.registrar_actuador(
             ActuadorBuzzer(pin=config.actuadores.buzzer_gpio_pin)
+        )
+
+    if args.voz_simulada:
+        despachador.registrar_actuador(ActuadorSimulado("voz", tipos={
+            TipoComandoActuador.REPRODUCIR_VOZ}))
+        log.info("Voz SIMULADA registrada")
+    elif not args.sin_voz:
+        # Si la placa o el modelo faltan, el actuador queda DEGRADADO (loguea
+        # y descarta), sin impedir que arranquen el buzzer y la pulsera.
+        despachador.registrar_actuador(
+            construir_actuador_voz(config.voz, RAIZ_PROYECTO)
         )
 
     receptor = None

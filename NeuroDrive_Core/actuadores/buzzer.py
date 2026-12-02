@@ -3,7 +3,7 @@ NeuroDrive Core - Actuador Buzzer (GPIO)
 =========================================
 
 Actuador local de alarma sonora. Maneja un BUZZER ACTIVO conectado a un pin
-GPIO de la Raspberry Pi 5 (por defecto BCM 18). Un buzzer activo suena con
+GPIO de la Raspberry Pi 5 (por defecto BCM 13). Un buzzer activo suena con
 solo aplicarle tension (pin en HIGH) y calla en LOW; no necesita PWM ni
 generacion de tono.
 
@@ -197,7 +197,7 @@ class ActuadorBuzzer(ActuadorBase):
     Actuador de buzzer activo por GPIO. Ver docstring del modulo.
 
     Parametros:
-      pin: numero de pin en BCM (default 18, segun config.yaml).
+      pin: numero de pin en BCM (default 13, segun config.yaml).
       backend: implementacion de BackendGPIO. Si es None, usa BackendLgpio
                (real). En tests se pasa un BackendSimuladoGPIO.
       dur_corto_ms / dur_largo_ms: duraciones por defecto cuando el comando
@@ -208,7 +208,7 @@ class ActuadorBuzzer(ActuadorBase):
 
     def __init__(
         self,
-        pin: int = 18,
+        pin: int = 13,
         backend: Optional[BackendGPIO] = None,
         dur_corto_ms: int = _DUR_CORTO_MS_DEFAULT,
         dur_largo_ms: int = _DUR_LARGO_MS_DEFAULT,

@@ -239,7 +239,7 @@ class DespachadorComandos:
 
     Uso tipico:
         desp = DespachadorComandos()
-        desp.registrar_actuador(ActuadorBuzzer(pin=18))
+        desp.registrar_actuador(ActuadorBuzzer(pin=13))
         desp.registrar_actuador(ActuadorWearable(...))
         desp.iniciar()
         ...

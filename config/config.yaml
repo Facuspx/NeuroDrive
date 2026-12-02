@@ -242,11 +242,39 @@ identificadores:
 # -----------------------------------------------------------------------------
 # Actuadores locales
 # -----------------------------------------------------------------------------
-# El asistente de voz es una mejora futura: la FSM ya emite la orden
-# REPRODUCIR_VOZ, pero no hay actuador que la ejecute ni parámetros acá.
 actuadores:
   # Pin GPIO del buzzer (numeración BCM)
-  buzzer_gpio_pin: 18
+  buzzer_gpio_pin: 13
+
+# -----------------------------------------------------------------------------
+# Voz "Neuro" (Rol A: frases predefinidas ante cambios de estado de la FSM)
+# -----------------------------------------------------------------------------
+# Las frases se sintetizan con Piper una sola vez y se guardan como WAV en
+# dir_cache; en el viaje solo se reproducen con aplay por el WM8960 Audio HAT.
+# Cambiar voz, length_scale, volumen o silencio regenera la cache sola.
+voz:
+  # false = el actuador se registra pero no reproduce nada
+  habilitada: true
+
+  # Modelo Piper (sin extension) dentro de dir_voces. Descargar con:
+  #   python3 -m piper.download_voices --data-dir Neuro_voz/voces <voz>
+  voz: "es_AR-daniela-high"
+
+  # Velocidad de habla: 1.0 = la del modelo; >1 mas lento [0.5, 2.5]
+  length_scale: 1.0
+
+  # Ganancia de sintesis (1.0 = sin cambio). El volumen fino va en alsamixer
+  volumen: 1.0
+
+  # Pausa entre oraciones de una misma alerta ("Alerta." / "Por favor...")
+  silencio_entre_frases_s: 0.35
+
+  # Dispositivo ALSA. Por NOMBRE de placa: el indice cambia con HDMI/USB
+  dispositivo: "plughw:CARD=wm8960soundcard"
+
+  # Rutas relativas a la raiz del repo
+  dir_voces: "Neuro_voz/voces"
+  dir_cache: "Neuro_voz/cache"
 
 
 # -----------------------------------------------------------------------------
