@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroDrive · Simulador</title>
+<meta name="description" content="Simulador interactivo de NeuroDrive: el copiloto que detecta somnolencia al volante con visión artificial y una pulsera. Trabajo Final de Carrera, Ingeniería Electrónica, UTN FRLR.">
+<meta property="og:title" content="NeuroDrive · Simulador">
+<meta property="og:description" content="Provocá un microsueño y mirá cómo decide el sistema. Trabajo Final de Carrera, UTN FRLR.">
+<meta name="theme-color" content="#0a1120">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230a1120%22/%3E%3Cpath d=%22M10 34c8-12 36-12 44 0-8 12-36 12-44 0z%22 fill=%22none%22 stroke=%22%234cc3ff%22 stroke-width=%225%22/%3E%3Ccircle cx=%2232%22 cy=%2234%22 r=%227%22 fill=%22%23ff5a52%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--red:#ff5a52;--ok:#3ddc97;color-scheme:dark;--bg:#0a1120;--panel:#111b2e;--panel2:#17243c;--line:#263754;--ink:#eef4fc;--mute:#9fb2cc;--rose:#4cc3ff;--dusk:#5d86c4;--warn:#ffc061}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,56px)}h2{font-size:clamp(30px,4.4vw,44px)}
+h3{font-size:18px;margin:1.2em 0 .4em;font-weight:600}
+p{margin:.5em 0;max-width:70ch}a{color:var(--rose)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#bfe6ff}
+pre{background:#070d19;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:.6em 0}pre code{color:var(--ink);overflow-wrap:normal}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--dusk)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button.on,button.pri{background:var(--rose);color:#04131f;border-color:var(--rose);font-weight:600}button:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--rose);min-height:32px}select{font:inherit;font-size:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}.k{font-size:28px;font-family:"Inter Tight",sans-serif;font-weight:600;line-height:1.1}
+.tex{overflow-x:auto;margin:.6em 0;color:var(--ink)}
+.paths{display:grid;gap:4px;margin:8px 0}.path{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);border-left:3px solid var(--dusk);padding:3px 0 3px 10px;overflow-wrap:anywhere}.path b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.code.full{max-height:70vh;overflow:auto;position:relative;padding:6px 0}
+.code div{min-height:1.6em}
+.code div.z{background:rgba(93,134,196,.16);box-shadow:inset 3px 0 0 var(--dusk)}
+.code div.z0{box-shadow:inset 3px 0 0 var(--dusk),inset 0 1px 0 rgba(93,134,196,.6)}
+.code div.x{background:rgba(76,195,255,.2);box-shadow:inset 3px 0 0 var(--rose)}
+.code div.s{background:rgba(76,195,255,.42);box-shadow:inset 5px 0 0 var(--rose)}
+.code i{font-style:normal}.code i.tc{color:#6f86a8;font-style:italic}.code i.ts{color:#f2c48d}.code i.tk{color:#c7aef0}.code i.tn{color:#9fd8c9}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cbar .tabs{margin:0}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.legend{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend .lz{background:rgba(93,134,196,.35);box-shadow:inset 3px 0 0 var(--dusk)}.legend .lx{background:rgba(76,195,255,.3);box-shadow:inset 3px 0 0 var(--rose)}.legend .ls{background:rgba(76,195,255,.6)}
+.path b.lnk{cursor:pointer;text-decoration:underline;text-decoration-color:var(--dusk);text-underline-offset:3px}
+.path b.lnk:hover{color:var(--rose)}
+#fvT b.lnk{cursor:default;text-decoration:none}#fvT b.lnk::after{display:none}
+.fvh .path{min-width:0}
+.path b.lnk::after{content:"ver archivo";display:inline-block;margin-left:8px;padding:0 7px;border:1px solid var(--dusk);border-radius:10px;font:600 11px/1.6 Inter,system-ui,sans-serif;color:var(--rose);text-decoration:none;vertical-align:1px}
+.fv{position:fixed;inset:0;z-index:50;background:rgba(3,7,15,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.fv[hidden]{display:none}
+.fvbox{width:min(1150px,100%);height:calc(100vh - 32px);max-height:900px;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.fvh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fvbox .tabs{margin:0}.fvbox .tabs button{min-height:36px;padding:6px 10px;font-size:13.5px}
+.fvbox .code.full{flex:1;max-height:none;min-height:0}
+@media(max-width:640px){.fv{padding:0}.fvbox{height:100vh;height:100dvh;max-height:none;border-radius:0}.code{font-size:12.5px}}
+
+.hist h1{margin-bottom:8px}.hist .lead{font-size:18px;max-width:72ch}
+nav a.navmain{color:var(--rose);font-weight:600}
+.hidx{margin:20px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px}
+.hidx h4{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--dusk)}
+.hidx a{display:flex;gap:8px;color:var(--ink);text-decoration:none;padding:5px 0;font-size:15px;line-height:1.35}
+.hidx a span{color:var(--rose);font:600 13px/1.6 ui-monospace,Menlo,monospace;min-width:1.8em}
+.hidx a:hover{color:var(--rose)}
+.cap{border-top:1px solid var(--line);padding:44px 0 8px;scroll-margin-top:70px}
+.caph{display:flex;gap:16px;align-items:flex-start}
+.capn{font:600 34px/1 "Inter Tight",Inter,sans-serif;color:var(--rose);min-width:1.6em}
+.capu{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--dusk);font-weight:600}
+.caph h2{margin:4px 0 0;font-size:28px}
+.capg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:18px 0}
+@media(max-width:860px){.capg{grid-template-columns:minmax(0,1fr)}.caph h2{font-size:23px}.capn{font-size:28px}}
+.capb{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.capb.def{border-left:4px solid var(--dusk)}
+.capb p{margin:.3em 0}
+.capl{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 6px}
+.capb .tex{margin-top:10px;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.capf{margin:6px 0 8px}.capf button{font:13.5px ui-monospace,Menlo,monospace}
+.cap .code.full{max-height:62vh}
+.cap .notes button small{color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.cap .notes button.on small{color:#04131f}
+.capnav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.capnav a{color:var(--rose);text-decoration:none;font-size:15px;padding:10px 0}
+.capnav a:hover{text-decoration:underline}
+.fin{margin-top:40px}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:10px 20px;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+nav a:hover{color:var(--ink);background:var(--panel)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.hero{border-top:0;padding-top:36px}
+.sim{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:16px;margin-top:20px}
+@media(max-width:1100px){.sim{grid-template-columns:minmax(0,1fr) 300px}.sim .ctrl{grid-column:1/-1}}
+@media(max-width:720px){.sim{grid-template-columns:minmax(0,1fr)}}
+.ctrl h3{margin:.2em 0 .5em;font-size:15px;color:var(--mute);font-weight:600}
+.ctrl .grp{margin-bottom:16px}.ctrl button{width:100%;margin-bottom:6px;text-align:left}
+.lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.lbl b{color:var(--ink);font-weight:600}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--rose)}
+.fsm svg{display:block;width:100%;min-width:600px;height:auto}
+.fsm .st rect{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.fsm .st text{fill:var(--ink);font-family:Inter,sans-serif}
+.fsm .st .sub{fill:var(--mute);font-size:13px}
+.fsm .st.cur rect{fill:var(--rose);stroke:var(--rose)}.fsm .st.cur text{fill:#04131f}
+.fsm .ar{fill:none;stroke:#3d5478;stroke-width:1.6;transition:stroke .3s}
+.fsm .ar.hot{stroke:var(--rose);stroke-width:3}
+.motivo{margin:10px 0 4px;font-size:15px}.motivo code{font-size:15px}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.meter .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.meter .bar i{display:block;height:100%;width:0;background:var(--rose)}
+.watch{background:#070d19;border:2px solid var(--line);border-radius:28px;padding:16px;text-align:center;position:relative}
+.watch.off{opacity:.35}
+.watch .face{font-size:14px;color:var(--mute);min-height:42px}
+.motor{width:54px;height:54px;border-radius:50%;margin:8px auto;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.motor.vib{border-color:var(--rose);color:var(--rose);animation:vib .07s linear infinite}
+@keyframes vib{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pads button{padding:10px 0;font-weight:600;font-size:18px}
+.pads button.lit{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose) inset}
+.dots{display:flex;gap:6px;justify-content:center;min-height:14px;margin:4px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--rose)}
+.buz{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:15px}
+.buz span{width:16px;height:16px;border-radius:50%;background:var(--line)}.buz.on span{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+.log{list-style:none;margin:8px 0 0;padding:0;font-size:13px;max-height:300px;overflow:auto}
+.log li{padding:6px 0;border-top:1px solid var(--line)}.log li b{color:var(--rose);font-weight:600}
+.cmds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cmds code{background:#070d19;border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:12.5px}
+.assume{font-size:13px;margin-top:18px}
+</style>
+<style>
+.top{padding:44px 0 30px;background:radial-gradient(900px 380px at 85% -10%,rgba(76,195,255,.18),transparent 70%),radial-gradient(600px 300px at 0% 110%,rgba(255,90,82,.10),transparent 70%)}
+.top h1{max-width:18ch;margin-top:14px}.top .lead{font-size:18px;max-width:64ch;color:#d6e2f2}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px/1 "Inter Tight",Inter,sans-serif;letter-spacing:.02em}
+.logo{width:34px;height:34px;color:var(--rose);display:inline-grid}.logo svg{width:100%;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips span{font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:20px;background:rgba(17,27,46,.7);color:var(--mute)}
+a.cta,a.cta2{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px;text-decoration:none;font-weight:600}
+a.cta{background:var(--rose);color:#04131f}a.cta2{border:1px solid var(--line);color:var(--ink)}
+.foot{border-top:1px solid var(--line);padding:40px 0 90px;font-size:15px}.foot p{margin:.6em 0}
+.fsm svg{min-width:0}
+.fsm .st.cur.l0 rect{fill:var(--ok);stroke:var(--ok)}.fsm .st.cur.l1 rect{fill:var(--warn);stroke:var(--warn)}
+.fsm .st.cur.l4 rect{fill:var(--red);stroke:var(--red)}.fsm .st.cur.l4 text{fill:#fff}
+.fsm .st.cur.l5 rect{fill:#9fb2cc;stroke:#9fb2cc}
+.mini{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;gap:10px;align-items:center;background:#111b2e;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.mini .dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none}
+.mini #miniSt{font-weight:600}.mini button{margin-left:auto;min-height:38px;padding:6px 12px;background:var(--rose);color:#04131f;border-color:var(--rose);font-weight:600}
+@media(min-width:721px){.mini{display:none}}
+@media(max-width:720px){
+ h1{font-size:34px}h2{font-size:27px}section{padding:44px 0}
+ .sim .ctrl{order:1}.sim .card:has(.watch){order:2}.sim .card:has(.fsm){order:3}
+ .meters{grid-template-columns:1fr 1fr}.meter .lbl{flex-direction:column}
+ .lane .ep{width:70px;font-size:12px}
+}
+</style>
+<nav aria-label="Secciones"><div class="scroll"><a href="#inicio" class="navmain">NeuroDrive</a><a href="#simulador">Máquina de estados</a><a href="#recorrido">Recorrido de un dato</a><a href="#detectores">Ojos</a><a href="#pulso">Pulso</a><a href="#indicadores">Qué mide</a><a href="#colas">Colas</a><a href="#udp">UDP</a><a href="#firmware">Pulsera</a><a href="#hilos">Apagado</a><a href="#redes">Red</a></div></nav>
+
+
+<header id="inicio" class="top"><div class="wrap">
+<div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 34c9-13 39-13 48 0-9 13-39 13-48 0z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="34" r="7" fill="#ff5a52"/></svg></span><span>NeuroDrive</span></div>
+<h1>El copiloto que no te deja dormir</h1>
+<p class="lead">NeuroDrive mira los ojos, la boca y la cabeza del conductor con una cámara infrarroja, mide su pulso con una pulsera propia y, si detecta somnolencia, responde por niveles: aviso sonoro, vibración y una pregunta en la muñeca que solo se contesta estando atento.</p>
+<div class="chips"><span>Raspberry Pi 5 + cámara IR</span><span>Pulsera ESP32-S3</span><span>Sin Internet</span><span>Máquina de estados de 6 niveles</span></div>
+<div class="row" style="margin-top:18px"><a class="cta" href="#simulador">Probar el simulador</a><a class="cta2" href="#recorrido">Ver cómo viaja un dato</a></div>
+<p class="small mute" style="margin-top:14px">Todo lo que ves abajo es una simulación que corre en tu navegador con las mismas reglas que el sistema real.</p>
+</div></header>
+<section id="simulador" class="hero"><div class="wrap">
+<div class="capu">Simulación</div>
+<h2 style="margin-top:4px">La máquina de estados en vivo</h2>
+<p class="mute" style="font-size:18px">Provocá hechos, respondé la verificación tocando los pads de la pulsera y mirá qué decide la máquina de estados del núcleo (<code>fsm.py</code>). Las reglas son las del código del núcleo.</p>
+<div class="sim">
+ <div class="ctrl card">
+  <div class="grp"><h3>Hechos que detecta la visión</h3>
+   <button id="bMic">Microsueño (ojos cerrados 1,5 s)</button>
+   <button id="bCab">Cabeceo (cabeza abajo 0,8 s)</button>
+   <div class="lbl"><span>PERCLOS del último minuto</span><b id="vPer">0,12</b></div>
+   <input type="range" id="sPer" min="0" max="0.6" step="0.02" value="0.12" aria-label="PERCLOS">
+   <div class="lbl"><span>Pulso (BPM) · <span id="vRisk">normal</span></span><b id="vBpm">68</b></div>
+   <input type="range" id="sBpm" min="45" max="95" step="1" value="68" aria-label="BPM">
+   <label class="tog"><input type="checkbox" id="cSen"> Señales leves sostenidas</label>
+   <label class="tog"><input type="checkbox" id="cRos" checked> Rostro a la vista</label>
+  </div>
+  <div class="grp"><h3>Fuentes</h3>
+   <label class="tog"><input type="checkbox" id="cVis" checked> Programa de visión envía</label>
+   <label class="tog"><input type="checkbox" id="cPul" checked> Pulsera envía telemetría</label>
+  </div>
+  <div class="grp"><h3>Tiempo</h3>
+   <div class="row"><button id="x1" class="on" style="width:auto">x1</button><button id="x5" style="width:auto">x5</button><button id="bRst" style="width:auto">Reiniciar</button></div>
+   <p class="small mute">t = <b id="vT">0,0</b> s. A x5 tu tiempo de respuesta también cuenta 5 veces.</p>
+  </div>
+ </div>
+ <div class="card">
+  <div class="scroll fsm">
+  <div id="fsmBox"></div></div>
+  <p class="motivo" id="motivo">Estado inicial: <b>Normal</b>. Probá un microsueño.</p>
+  <div class="meters">
+   <div class="meter card"><div class="lbl"><span>Verificación pendiente</span><b id="mAck">ninguna</b></div><div class="bar"><i id="bAck"></i></div></div>
+   <div class="meter card"><div class="lbl"><span>Calma hacia Normal</span><b id="mCal">0 / 60 s</b></div><div class="bar"><i id="bCal"></i></div></div>
+   <div class="meter card"><div class="lbl"><span>Señales leves</span><b id="mSen">0 / 20 s</b></div><div class="bar"><i id="bSen"></i></div></div>
+   <div class="meter card"><div class="lbl"><span>Episodios severos (15 min)</span><b id="mEp">0 / 3</b></div><div class="bar"><i id="bEp"></i></div></div>
+  </div>
+  <div class="tex" data-tex="\text{vence si } t - t_{\text{solicitud}} \geq T_{\text{ventana}} + 2{,}5\ \text{s}">vence si t − t_solicitud ≥ T_ventana + 2,5 s</div>
+ </div>
+ <div class="card">
+  <div class="watch" id="watch">
+   <div class="small mute">Pulsera · ESP32-S3</div>
+   <div class="motor" id="motor">motor</div>
+   <div class="dots" id="dots"></div>
+   <div class="face" id="wFace">Esperando órdenes</div>
+   <div class="pads" id="pads"><button data-p="1" disabled>1</button><button data-p="2" disabled>2</button><button data-p="3" disabled>3</button><button data-p="4" disabled>4</button></div>
+   <div class="meter"><div class="bar"><i id="bWin"></i></div></div>
+  </div>
+  <div class="buz" id="buz"><span></span>Buzzer de la Raspberry: <b id="buzT">apagado</b></div>
+  <div class="small mute">Últimas órdenes emitidas</div>
+  <div class="cmds" id="cmds"><code>ninguna</code></div>
+  <ul class="log" id="log"></ul>
+ </div>
+</div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}}
+.col h3{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15px;transition:all .25s}
+.node small{display:block;color:var(--mute);font-size:13px}
+.node.hot{background:var(--rose);color:#04131f;border-color:var(--rose)}.node.hot small{color:#0b3a57}
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.stepnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="recorrido"><div class="wrap">
+<h2>Un microsueño, de la cámara a la pulsera y de vuelta</h2>
+<p class="mute">Trece pasos, desde que el conductor cierra los ojos hasta que la alarma se apaga. Cada paso marca qué parte del sistema trabaja.</p>
+<div class="flow">
+ <div class="col"><h3>Entrada</h3>
+  <div class="node" id="n-vis">Proceso de visión<small>cámara → EAR, MAR, ángulos</small></div>
+  <div class="node" id="n-mqv">Cola POSIX /neurodrive_vision<small>10 mensajes, sin espera al enviar</small></div>
+  <div class="node" id="n-lv">Hilo lector de visión<small>_loop_lector · espera 1 s</small></div>
+  <div class="node" id="n-rec">Hilo receptor UDP<small>puerto 5005 · espera 0,5 s</small></div>
+  <div class="node" id="n-mqw">Cola POSIX /neurodrive_wearable<small>la pulsera entra como otra cola</small></div>
+  <div class="node" id="n-lp">Hilo lector de pulsera<small>mismo _loop_lector</small></div>
+ </div>
+ <div class="col"><h3>Decisión (hilo principal)</h3>
+  <div class="node" id="n-ci">Cola interna<small>queue.Queue de 256</small></div>
+  <div class="node" id="n-pre">Acumulación · pre_fsm.py<small>mediciones → hechos</small></div>
+  <div class="node" id="n-fsm">Máquina de estados · fsm.py<small>hechos → estado + órdenes</small></div>
+  <div class="node" id="n-per">Persistencia<small>escritura atómica de la sesión</small></div>
+ </div>
+ <div class="col"><h3>Salida</h3>
+  <div class="node" id="n-des">Hilo despachador<small>cola de 64 · APAGAR_TODO primero</small></div>
+  <div class="node" id="n-buz">Buzzer por GPIO<small>Timer con generación</small></div>
+  <div class="node" id="n-emi">Hilo emisor UDP<small>3 copias cada 50 ms</small></div>
+  <div class="node" id="n-pul">Pulsera ESP32-S3<small>udp_recibir · motor_pads</small></div>
+ </div>
+</div>
+<div class="card step">
+ <div class="stepnav"><button id="pPrev">Anterior</button><button id="pNext" class="pri">Siguiente</button><span class="mute" id="pNum">Paso 1 de 13</span></div>
+ <h3 id="pTit" style="margin:.3em 0 0"></h3>
+ <p id="pTxt"></p>
+ <pre><code id="pCode"></code></pre>
+</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:20px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.slots{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;min-height:30px}
+.slots i{width:22px;height:26px;border-radius:4px;background:var(--line)}
+.slots i.v{background:var(--dusk)}.slots i.f{background:var(--warn)}
+.qbar{height:26px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 0}.qbar i{display:block;height:100%;background:var(--dusk);width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.stats div{background:var(--panel2);border-radius:8px;padding:10px}
+.stats .k{font-size:24px}
+.fin button{margin:0 6px 6px 0}
+.hl{background:rgba(76,195,255,.18);display:block;margin:0 -14px;padding:0 14px}
+</style>
+<section id="colas"><div class="wrap">
+<h2>La cola llena descarta, no espera</h2>
+<p class="mute">El programa de visión produce unos 15 mensajes por segundo y el núcleo los consume. Si el consumidor se atrasa, la cola se llena. <code>AdaptadorMQ.enviar()</code> usa <code>timeout=0</code>: el mensaje nuevo se descarta y se cuenta. Probá la otra política y mirá cuánto envejecen los datos.</p>
+<div class="two">
+ <div class="card">
+  <div class="lbl"><span>Productor (visión)</span><b id="vProd">15 msg/s</b></div>
+  <input type="range" id="sProd" min="5" max="40" value="15" aria-label="Ritmo del productor">
+  <div class="lbl"><span>Consumidor (núcleo)</span><b id="vCons">20 msg/s</b></div>
+  <input type="range" id="sCons" min="2" max="40" value="20" aria-label="Ritmo del consumidor">
+  <div class="row" style="margin-top:8px">
+   <label class="small mute" for="sCap">Capacidad</label><select id="sCap"><option value="10">10 (cola POSIX)</option><option value="256">256 (cola interna)</option></select>
+   <label class="small mute" for="sPol">Con la cola llena</label><select id="sPol"><option value="d">descartar el nuevo (NeuroDrive)</option><option value="b">bloquear al productor</option></select>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="qPause">Frenar el consumidor</button><button id="qFail">Inyectar aviso de falla</button><button id="qRst">Reiniciar</button></div>
+  <div class="slots" id="slots"></div>
+  <div class="qbar" id="qbar" hidden><i id="qfill"></i></div>
+  <div class="stats">
+   <div><div class="small mute">En cola</div><div class="k" id="qN">0</div></div>
+   <div><div class="small mute">Descartados</div><div class="k" id="qD">0</div></div>
+   <div><div class="small mute">Edad del dato procesado</div><div class="k" id="qAge">0 ms</div></div>
+   <div><div class="small mute">Productor bloqueado</div><div class="k" id="qB">0 s</div></div>
+  </div>
+  <p class="small" id="qMsg"></p>
+ </div>
+ <div class="card fin">
+  <h3 style="margin-top:0">Los tres finales de <code>recibir(timeout_seg=1.0)</code></h3>
+  <button data-f="0">Llega un mensaje</button><button data-f="1">Pasa 1 s sin nada</button><button data-f="2">Ctrl+C durante la espera</button><button data-f="3">Error del kernel</button>
+<pre><code><span id="f0">mensaje_bytes, _ = self._mq.receive(timeout=timeout_seg)</span>
+<span id="f1">except posix_ipc.BusyError:    return None   # venció</span>
+<span id="f2">except posix_ipc.SignalError:  return None   # señal</span>
+<span id="f3">except OSError as e:           raise ErrorAdaptadorMQ(...)</span></code></pre>
+  <p id="fTxt" class="small">Elegí qué pasa durante la espera.</p>
+  <h3>Por qué descartar</h3>
+  <p class="small">Si el productor esperara lugar, quedaría frenado con un cuadro que ya es viejo. En vigilancia el dato más reciente vale más que el anterior. La cola interna tiene 256 lugares porque por ella viajan también los avisos de falla de sensor: con 10 se perdían cuando la visión saturaba.</p>
+ </div>
+</div>
+</div></section>
+
+<style>
+.lane{position:relative;height:150px;margin:14px 0;background:var(--panel2);border-radius:10px;overflow:hidden}
+.lane .ep{position:absolute;top:0;bottom:0;width:92px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute);background:#070d19;z-index:2}
+.lane .ep.l{left:0}.lane .ep.r{right:0}
+.pk{position:absolute;left:96px;width:34px;height:22px;border-radius:6px;font-size:11px;display:grid;place-items:center;color:#04131f;font-weight:600;transition:left 1.2s linear,opacity .3s}
+.pk.a{background:var(--rose)}.pk.s{background:var(--warn)}.pk.x{opacity:.15}.pk.ab{background:#3d5478;color:var(--ink)}
+.ring{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:8px}
+.ring i{font-style:normal;font-size:11px;text-align:center;background:var(--panel2);border-radius:4px;padding:5px 0;border:1px solid var(--line)}
+.ring i.cur{border-color:var(--rose)}
+.ev{list-style:none;padding:0;margin:8px 0 0;font-size:14px;max-height:220px;overflow:auto}.ev li{padding:5px 0;border-top:1px solid var(--line)}
+</style>
+<section id="udp"><div class="wrap">
+<h2>UDP no garantiza nada; la aplicación sí</h2>
+<p class="mute">Las órdenes críticas salen 3 veces separadas 50 ms (acá, 10 veces más lento para verlas). La pulsera ejecuta la primera que llega y descarta las demás por su <code>id_paquete</code>. Una detención incrementa el contador de generación, y las copias pendientes de la orden anterior se abandonan.</p>
+<div class="two">
+ <div class="card">
+  <div class="lbl"><span>Probabilidad de perder cada copia</span><b id="vLoss">20 %</b></div>
+  <input type="range" id="sLoss" min="0" max="60" value="20" aria-label="Pérdida">
+  <div class="tex" id="pTex" data-tex="P(\text{perder las 3}) = p^{3}">P(perder las 3) = p^3</div>
+  <div class="row"><button id="uAck" class="pri">Enviar verificación</button><button id="uOff">Enviar APAGAR_TODO</button><button id="uRe">Reiniciar el núcleo</button></div>
+  <label class="tog"><input type="checkbox" id="uGen" checked> Contador de generación</label>
+  <label class="tog"><input type="checkbox" id="uRnd" checked> id_paquete con base aleatoria al reiniciar</label>
+  <div class="lane" id="lane"><div class="ep l">Raspberry<br>emisor</div><div class="ep r">Pulsera<br>udp_recibir</div></div>
+  <p class="small mute">Rosa: verificación (tipo 8). Ámbar: APAGAR_TODO (tipo 10). Gris: copia abandonada por generación. Transparente: perdida en el aire.</p>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Memoria de la pulsera (DEDUP_N = 16)</h3>
+  <div class="ring" id="ring"></div>
+  <ul class="ev" id="uLog"></ul>
+ </div>
+</div>
+</div></section>
+
+<style>
+.chart{width:100%;height:260px;display:block;background:var(--panel2);border-radius:10px}
+.chart text{font:12px Inter,sans-serif;fill:var(--mute)}
+</style>
+<section id="indicadores"><div class="wrap">
+<h2>Qué mide el sistema y cómo lo decide</h2>
+<p class="mute">Los indicadores de somnolencia que usa el núcleo: qué son y con qué números trabaja NeuroDrive.</p>
+<div class="layers">
+ <div class="lstack" id="istack"></div>
+ <div class="card lcard" id="icard"></div>
+</div>
+</div></section>
+<section id="detectores"><div class="wrap">
+<h2>Dos umbrales evitan que el ruido invente parpadeos</h2>
+<p class="mute">Los detectores de <code>pre_fsm.py</code> cierran el ojo con EAR &lt; 0,20 y lo abren recién con EAR &gt; 0,26. Un parpadeo dura hasta 0,4 s; un microsueño, 1,5 s o más, y se informa con el ojo todavía cerrado. Elegí una señal y apagá la histéresis para ver la diferencia.</p>
+<div class="card" style="margin-top:16px">
+ <div class="row"><button data-sc="normal" class="on">Parpadeos normales</button><button data-sc="micro">Microsueño</button><button data-sc="ruido">Cierres lentos con ruido</button><button data-sc="pesados">Ojos pesados</button></div>
+ <label class="tog"><input type="checkbox" id="dHys" checked> Histéresis (0,20 para cerrar, 0,26 para abrir)</label>
+ <svg class="chart" id="dChart" role="img" aria-label="EAR en el tiempo con umbrales y hechos detectados"></svg>
+ <div class="stats">
+  <div><div class="small mute">Parpadeos contados</div><div class="k" id="dB">0</div></div>
+  <div><div class="small mute">Microsueños</div><div class="k" id="dM">0</div></div>
+  <div><div class="small mute">Cambios abierto/cerrado</div><div class="k" id="dC">0</div></div>
+  <div><div class="small mute">PERCLOS en estos 10 s</div><div class="k" id="dP">0</div></div>
+ </div>
+ <div class="tex" data-tex="\mathrm{PERCLOS}(t) = \frac{\sum_i c_i\,\Delta t_i}{\sum_i \Delta t_i}\qquad c_i = 1 \text{ si el ojo está cerrado en la muestra } i">PERCLOS = suma de c_i Δt_i / suma de Δt_i</div>
+ <p class="small mute">Señales generadas para la demostración. El PERCLOS se pondera por tiempo, no por cuadros, porque la cámara no entrega un ritmo constante. En el núcleo la ventana es de 60 s.</p>
+</div>
+</div></section>
+
+<section id="pulso"><div class="wrap">
+<h2>Medio segundo de refractario separa un latido de su eco</h2>
+<p class="mute">Cada latido deja dos máximos en la señal óptica: el principal y la onda dicrótica. <code>bpm_max30102.c</code> quita la continua con un IIR, suaviza con una media móvil, compara con un umbral que sigue a la envolvente e ignora todo máximo a menos de 0,5 s del anterior. Sin ese refractario, el informe midió unos 135 lpm con un pulso real de 65.</p>
+<div class="card" style="margin-top:16px">
+ <div class="row"><button data-pg="raw">1. Señal cruda</button><button data-pg="ac">2. Sin continua</button><button data-pg="ma" class="on">3. Suavizada + umbral</button></div>
+ <div class="lbl" style="margin-top:8px"><span>Pulso real</span><b id="vHr">65 lpm</b></div>
+ <input type="range" id="sHr" min="45" max="95" value="65" aria-label="Pulso real">
+ <label class="tog"><input type="checkbox" id="pRef" checked> Período refractario de 500 ms</label>
+ <svg class="chart" id="pChart" role="img" aria-label="Señal del sensor de pulso y picos detectados"></svg>
+ <div class="stats">
+  <div><div class="small mute">Pulso real</div><div class="k" id="pReal">65</div></div>
+  <div><div class="small mute">Máximos contados en 10 s</div><div class="k" id="pN">0</div></div>
+  <div><div class="small mute">Pulso medido</div><div class="k" id="pMed">0</div></div>
+ </div>
+ <div class="tex" data-tex="\mathrm{DC}[n] = \alpha\,\mathrm{DC}[n-1] + (1-\alpha)\,x[n],\quad \mathrm{AC}[n] = x[n]-\mathrm{DC}[n],\quad \alpha = 0{,}9372">DC[n] = α DC[n−1] + (1−α) x[n]</div>
+ <div class="tex" data-tex="f_c = -\frac{\ln\alpha}{2\pi}\,f_s \approx 0{,}52\ \text{Hz}\qquad \mathrm{BPM} = \frac{60}{\Delta t_{\text{entre latidos}}}">f_c ≈ 0,52 Hz, BPM = 60/Δt</div>
+ <p class="small mute">Señal sintética a 50 Hz con el mismo procesamiento del firmware: media móvil de 12 muestras, envolvente con caída 0,98 por muestra y umbral 0,35 de la envolvente. Con refractario se informa la mediana de los BPM instantáneos; sin él, los máximos por minuto.</p>
+</div>
+</div></section>
+
+<style>
+.conn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+@media(max-width:640px){.conn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.conn div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;transition:all .25s}
+.conn div b{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--mute);font-weight:600}
+.conn div.hot{background:var(--rose);color:#04131f;border-color:var(--rose)}.conn div.hot b{color:#0b3a57}
+.loop{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.loop li{background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:14px}
+.led{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:6px}
+</style>
+<section id="firmware"><div class="wrap">
+<h2>La pulsera no se queda esperando</h2>
+<p class="mute">El ciclo principal llama a <code>red_update()</code>, <code>motor_pads_update()</code> y <code>bateria_led_update()</code>: cada uno avanza un paso y vuelve. Los tiempos se miden con marcas, nunca con pausas. Probá cortar la red de la Raspberry y mirá la máquina de conectividad (acá el tiempo corre 10 veces más rápido).</p>
+<div class="two">
+ <div class="card">
+  <div class="conn"><div id="c0"><b>RED_CONECTANDO_PI</b>reintenta asociarse</div><div id="c1"><b>RED_OPERANDO_PI</b>órdenes y telemetría</div><div id="c2"><b>RED_CONMUTAR_CAMION</b>red de respaldo y aviso</div><div id="c3"><b>RED_MODO_TESTIGO</b>prueba la Pi cada 20 s</div></div>
+  <div class="row"><button id="wCut">Corte de energía de la Pi</button><button id="w99">Apagado ordenado (orden 99)</button><button id="wBack" class="pri">La Pi vuelve</button></div>
+  <label class="tog"><input type="checkbox" id="wVib"> Hay una vibración en curso</label>
+  <div class="stats">
+   <div><div class="small mute">Sin la Pi</div><div class="k" id="wT">0 s</div></div>
+   <div><div class="small mute">Motor</div><div class="k" id="wMot">apagado</div></div>
+   <div><div class="small mute">Aviso HTTPS</div><div class="k" id="wAv">no</div></div>
+   <div><div class="small mute">Indicador</div><div class="k"><span class="led" id="wLed"></span><span id="wLedT">verde</span></div></div>
+  </div>
+  <ul class="ev" id="wLog"></ul>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Una vuelta del ciclo principal</h3>
+  <ol class="loop"><li>energia_marcar_actividad(true): relojes a pleno</li><li>red_update(): conectividad, órdenes, respuestas, telemetría</li><li>motor_pads_update(): pulsos y pads</li><li>bateria_led_update(): ADC y destellos</li><li id="wWait"></li></ol>
+  <p class="small">Con algo en curso, el ciclo cede 20 ms con <code>vTaskDelay</code> y no deja dormir al micro. Sin nada pendiente, espera hasta 100 ms con <code>select()</code> sobre el socket, suelta el bloqueo de energía y FreeRTOS puede entrar en reposo ligero.</p>
+  <p class="small">Al perder el enlace, lo primero es <code>detener_actuadores()</code>: si el canal de control desaparece, el motor se apaga solo. Sin la orden 99, pasado 1 minuto la pulsera cambia a la red de respaldo y manda el aviso por HTTPS, el único uso de TCP del proyecto.</p>
+ </div>
+</div>
+</div></section>
+
+<style>
+.thr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.pill{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.done{background:var(--dusk);color:#0a1120;border-color:var(--dusk)}
+.pill.go{background:var(--warn);color:#04131f;border-color:var(--warn)}
+@media(max-width:600px){.thr{grid-template-columns:minmax(0,1fr) auto}.thr .w{display:none}}
+</style>
+<section id="hilos"><div class="wrap">
+<h2>Ctrl+C no mata hilos: les avisa</h2>
+<p class="mute">El manejador de SIGINT solo hace <code>self._parar.set()</code>. Cada hilo lo ve al volver de su espera acotada, o recibe un centinela por su cola. Después <code>detener()</code> apaga en orden: actuadores, red y gestor.</p>
+<div class="two">
+ <div class="card" id="thr"></div>
+ <div class="card">
+  <div class="row"><button id="hGo" class="pri">Apretar Ctrl+C</button><button id="hRst">Reiniciar</button></div>
+  <ol id="hLog" class="small" style="padding-left:20px"></ol>
+ </div>
+</div>
+</div></section>
+
+<style>
+.layers{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin-top:20px}
+@media(max-width:760px){.layers{grid-template-columns:minmax(0,1fr)}}
+.lstack{display:grid;gap:6px}.lstack button{text-align:left}
+.lcard dl{margin:0}.lcard dt{color:var(--mute);font-size:13px;margin-top:10px}.lcard dd{margin:2px 0 0}
+.encap{display:flex;height:40px;border-radius:8px;overflow:hidden;margin:12px 0}
+.encap i{display:block;height:100%;min-width:3px}
+.enc-l{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;font-size:14px}
+.enc-l li{display:flex;gap:8px;align-items:center}.enc-l li i{width:14px;height:14px;border-radius:3px;flex:none}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.calc input{width:100%;font:inherit;font-size:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+.bits{font:14px/1.7 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:nowrap}
+.bits b{color:var(--rose);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:24px}
+.concept{background:#070d19;border:1px solid var(--line);border-left:3px solid var(--dusk);border-radius:10px;padding:14px 16px}
+.concept h4{margin:0 0 6px;font-size:16px}.concept .u{float:right;font-size:12px;color:var(--dusk);border:1px solid var(--dusk);border-radius:12px;padding:1px 8px}
+.concept p{margin:.3em 0;font-size:15px;overflow-wrap:anywhere}.concept p.nd{color:var(--mute)}
+</style>
+<section id="redes"><div class="wrap">
+<h2>Cinco capas entre la Raspberry y la muñeca</h2>
+<p class="mute">La pulsera y la Raspberry hablan por Wi-Fi. El firmware y el núcleo solo programan la capa de aplicación y abren sockets; el resto lo hacen la pila TCP/IP (lwIP en el ESP32, Linux en la Pi) y la radio. Tocá cada capa.</p>
+<div class="layers">
+ <div class="lstack" id="lstack"></div>
+ <div class="card lcard" id="lcard"></div>
+</div>
+<h3>Encapsulamiento: qué viaja de verdad en el aire</h3>
+<div class="card">
+ <div class="row"><button data-msg="tele" class="on">Telemetría (pulsera → Pi)</button><button data-msg="orden">Orden de verificación (Pi → pulsera)</button><button data-msg="ack">Respuesta del conductor</button></div>
+ <pre><code id="encJson"></code></pre>
+ <div class="encap" id="encBar"></div>
+ <ul class="enc-l" id="encL"></ul>
+ <div class="stats"><div><div class="small mute">Datos útiles</div><div class="k" id="encU">0 B</div></div><div><div class="small mute">Trama total</div><div class="k" id="encT">0 B</div></div><div><div class="small mute">Eficiencia</div><div class="k" id="encE">0 %</div></div><div><div class="small mute">Cada 2 s, en bit/s</div><div class="k" id="encR">0</div></div></div>
+ <p class="small mute">Los bytes del JSON se cuentan del mensaje mostrado. Las cabeceras de 802.11 son valores típicos de una trama de datos con WPA2 (CCMP); preámbulo y cabecera física no se cuentan.</p>
+</div>
+</div></section>
+<footer class="foot"><div class="wrap">
+<div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 34c9-13 39-13 48 0-9 13-39 13-48 0z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="34" r="7" fill="#ff5a52"/></svg></span><span>NeuroDrive</span></div>
+<p>Copiloto Inteligente · Asistente de viaje con reconocimiento facial y análisis de datos</p>
+<p class="mute">Trabajo Final de Carrera · Ingeniería Electrónica · UTN Facultad Regional La Rioja · 2026<br>
+Azcurra Soria, David Jeremías · Cáceres, Manuel Facundo · Tutora: Ing. Lucero, Emilce Beatriz</p>
+<p class="small"><a href="https://github.com/Facuspx/NeuroDrive">Código en GitHub</a></p>
+</div></footer>
+<div class="mini" id="mini" aria-live="polite" hidden><span class="dot" id="miniDot"></span><span id="miniSt">Normal</span><span class="mute" id="miniAck"></span><button id="miniGo" hidden>Ir a la pulsera</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=1)=>x.toFixed(d).replace('.',',');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(window.katex)document.querySelectorAll('[data-tex]').forEach(e=>katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false}))}catch(e){}
+
+/* ================= MÁQUINA DE ESTADOS ================= */
+const NOM=['Normal','Pre-alerta','Alerta leve','Alerta media','Crítico','Modo degradado'];
+
+/* ================= DIAGRAMA (ancho o vertical) ================= */
+const SV_ANCHO=`<svg viewBox="0 0 760 304" role="img" aria-label="Máquina de estados con seis estados">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5d86c4"/></marker></defs>
+<path id="ar-nl" class="ar" d="M80 100V58H380V100" marker-end="url(#ah)"/><path id="ar-np" class="ar" d="M144 135H166" marker-end="url(#ah)"/>
+<path id="ar-pl" class="ar" d="M294 135H316" marker-end="url(#ah)"/><path id="ar-lm" class="ar" d="M444 135H466" marker-end="url(#ah)"/>
+<path id="ar-mc" class="ar" d="M594 135H616" marker-end="url(#ah)"/><path id="ar-bus" class="ar" d="M380 170V200M530 170V200M680 170V200H250V170" marker-end="url(#ah)"/>
+<path id="ar-pn" class="ar" d="M210 170V228H80V170" marker-end="url(#ah)"/><path id="ar-deg" class="ar" d="M380 238V250" marker-end="url(#ah)"/>
+<line x1="16" y1="238" x2="744" y2="238" stroke="#263754" stroke-dasharray="5 5"/>
+<text x="230" y="50" fill="#9fb2cc" font-size="13" text-anchor="middle">microsueño o cabeceo con PERCLOS ≥ 0,30</text>
+<text x="455" y="218" fill="#9fb2cc" font-size="13" text-anchor="middle">respuesta correcta</text>
+<text x="145" y="220" fill="#9fb2cc" font-size="13" text-anchor="middle">60 s de calma</text>
+<text x="744" y="276" fill="#9fb2cc" font-size="13" text-anchor="end">desde cualquier estado si una fuente calla</text>
+${[[16,100,128,70],[166,100,128,70],[316,100,128,70],[466,100,128,70],[616,100,128,70]].map((b,i)=>est(i,b,17)).join('')}
+${est(5,[270,250,220,46],16)}</svg>`;
+const SV_ALTO=`<svg viewBox="0 0 340 500" role="img" aria-label="Máquina de estados con seis estados">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5d86c4"/></marker></defs>
+<path id="ar-np" class="ar" d="M190 68V90" marker-end="url(#ah)"/><path id="ar-pl" class="ar" d="M190 148V170" marker-end="url(#ah)"/>
+<path id="ar-lm" class="ar" d="M190 228V250" marker-end="url(#ah)"/><path id="ar-mc" class="ar" d="M190 308V330" marker-end="url(#ah)"/>
+<path id="ar-nl" class="ar" d="M124 30H40V206H122" marker-end="url(#ah)"/>
+<path id="ar-pn" class="ar" d="M124 126H96V52H122" marker-end="url(#ah)"/>
+<path id="ar-bus" class="ar" d="M256 200H292M256 280H292M256 360H292V112H258" marker-end="url(#ah)"/>
+<path id="ar-deg" class="ar" d="M190 418V438" marker-end="url(#ah)"/>
+<line x1="8" y1="410" x2="332" y2="410" stroke="#263754" stroke-dasharray="5 5"/>
+<text transform="translate(30 118) rotate(-90)" fill="#9fb2cc" font-size="11.5" text-anchor="middle">microsueño o cabeceo</text>
+<text x="92" y="84" fill="#9fb2cc" font-size="11.5" text-anchor="end">60 s</text><text x="92" y="98" fill="#9fb2cc" font-size="11.5" text-anchor="end">calma</text>
+<text transform="translate(308 236) rotate(90)" fill="#9fb2cc" font-size="11.5" text-anchor="middle">respuesta correcta</text>
+<text x="170" y="402" fill="#9fb2cc" font-size="11.5" text-anchor="middle">si una fuente calla, desde cualquier estado</text>
+${[0,1,2,3,4].map(i=>est(i,[124,10+80*i,132,58],15.5)).join('')}
+${est(5,[95,440,190,46],15)}</svg>`;
+function est(i,[x,y,w,hh],fs){const SUB=['sin aviso','observa','0,2 s · 10 s','2 s · 7 s','continuo · 7 s',''];
+ const sub=SUB[i]?`<text class="sub" x="${x+w/2}" y="${y+hh/2+18}" text-anchor="middle" font-size="12.5">${SUB[i]}</text>`:'';
+ const ty=SUB[i]?y+hh/2-2:y+hh/2+5;
+ return `<g class="st l${i}" id="st${i}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10"/><text x="${x+w/2}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="600">${NOM[i]}</text>${sub}</g>`}
+const mqAlto=matchMedia('(max-width:720px)');
+function armarFSM(){$('fsmBox').innerHTML=mqAlto.matches?SV_ALTO:SV_ANCHO}
+armarFSM();mqAlto.addEventListener('change',()=>{armarFSM();paint(null)});
+const COD=['NORMAL','PRE_ALERTA','ALERTA_LEVE','ALERTA_MEDIA','CRITICO','MODO_DEGRADADO'];
+let F,W,speed=1;
+function reset(){
+ F={st:0,t:0,ack:null,id:11,epis:[],calma:0,tsen:0,last:{v:0,p:0},caido:{v:false,p:false},buzGen:0,buzOff:0,buzOn:false};
+ W={d:null};
+ $('log').innerHTML='';$('cmds').innerHTML='<code>ninguna</code>';
+ setBuz(false,'apagado');paint(null);$('motivo').innerHTML='Estado inicial: <b>Normal</b>. Probá un microsueño.';
+ log('Sesión nueva. El núcleo manda APAGAR_TODO a la pulsera al iniciar.');
+}
+const per=()=>+$('sPer').value, bpm=()=>+$('sBpm').value;
+const riesgo=()=>bpm()<60?'crítico':bpm()<70?'alerta':'normal';
+function log(t){const li=document.createElement('li');li.innerHTML=`<b>${f(F.t)} s</b> · ${t}`;$('log').prepend(li);while($('log').children.length>16)$('log').lastChild.remove()}
+function paint(arrow){
+ for(let i=0;i<6;i++)$('st'+i).classList.toggle('cur',i===F.st);
+ document.querySelectorAll('.fsm .ar').forEach(a=>a.classList.remove('hot'));
+ if(arrow){const a=$(arrow);a.classList.add('hot');setTimeout(()=>a.classList.remove('hot'),1600)}
+}
+function recurrente(){F.epis=F.epis.filter(x=>F.t-x<900);return F.epis.length>=3}
+function pedirAck(v){F.id++;F.ack={id:F.id,t:F.t,v}}
+function ordenes(st){
+ if(st<=1||st===5)return['APAGAR_TODO'];
+ const a=`SECUENCIA_ACK id ${F.ack.id} · ${F.ack.v} s`;
+ if(st===2)return['BUZZER_CORTO 200 ms',a,'REPRODUCIR_VOZ'];
+ if(st===3)return['BUZZER_LARGO 2000 ms',a,'REPRODUCIR_VOZ'];
+ return['BUZZER_CONTINUO',a,'REPRODUCIR_VOZ','AVISO_SUPERVISOR'];
+}
+function emitir(list){
+ $('cmds').innerHTML=list.map(c=>`<code>${c}</code>`).join('');
+ for(const c of list){
+  if(c==='APAGAR_TODO'){buzzer(0);pulseraApagar()}
+  else if(c.startsWith('BUZZER_CORTO'))buzzer(0.2);
+  else if(c.startsWith('BUZZER_LARGO'))buzzer(2);
+  else if(c.startsWith('BUZZER_CONTINUO'))buzzer(-1);
+  else if(c.startsWith('SECUENCIA_ACK'))pulseraDesafio(F.ack.id,F.ack.v);
+ }
+}
+function ir(st,motivo,arrow,extra=[]){
+ const prev=F.st;F.st=st;F.calma=0;F.tsen=0;
+ if(st<2||st===5)F.ack=null;
+ paint(arrow);
+ const o=ordenes(st).concat(extra);emitir(o);
+ $('motivo').innerHTML=`<b>${NOM[prev]}</b> → <b>${NOM[st]}</b> · motivo <code>${motivo}</code>`;
+ log(`${COD[prev]} → ${COD[st]} · <code>${motivo}</code>`);
+}
+function reemitir(motivo){pedirAck(7);emitir(ordenes(4));$('motivo').innerHTML=`<b>Crítico</b> se mantiene · <code>${motivo}</code>: verificación nueva con id ${F.ack.id} y se reenvía la orden`;log(`CRITICO sin transición · <code>${motivo}</code> · id nuevo ${F.ack.id}, se reemite (corrección de la alarma trabada)`)}
+function hechoSevero(tipo){
+ const rec=recurrente();F.epis.push(F.t);
+ if(F.st===0||F.st===1){
+  if(rec){pedirAck(7);ir(3,'fatiga_recurrente',F.st===0?'ar-nl':'ar-pl')}
+  else{pedirAck(10);ir(2,F.st===0?'evento_severo_desde_normal':'evento_confirmado_desde_pre_alerta',F.st===0?'ar-nl':'ar-pl')}
+ }else if(F.st===2){pedirAck(7);ir(3,'evento_severo_en_alerta_leve','ar-lm')}
+ else if(F.st===3)log(`${tipo} en Alerta media: no sube. Solo sube por cabeceo con BPM crítico o si no responde.`);
+ else log(`${tipo} en Crítico: ya está en el nivel máximo.`);
+}
+function noConfiable(){if(!$('cRos').checked){log('Ventana no confiable (rostro fuera de vista): los detectores no se alimentan.');return true}return false}
+$('bMic').onclick=()=>{
+ if(!$('cVis').checked){log('Sin programa de visión no hay microsueño que detectar.');return}
+ if(noConfiable())return;F.calma=0;
+ if(F.st===5){emitir(['BUZZER_CORTO 200 ms']);log('Modo degradado: microsueño → solo aviso sonoro, sin verificación (puede no haber pulsera).');return}
+ hechoSevero('Microsueño');
+};
+$('bCab').onclick=()=>{
+ if(!$('cVis').checked){log('Sin programa de visión no hay cabeceo que detectar.');return}
+ if(noConfiable())return;F.calma=0;
+ const corr=per()>=0.30;
+ if(F.st===5){if(corr){emitir(['BUZZER_CORTO 200 ms']);log('Modo degradado: cabeceo corroborado → solo aviso sonoro.')}else log('Modo degradado: cabeceo sin corroborar, no hace nada.');return}
+ if(F.st===3){if(bpm()<60){pedirAck(7);ir(4,'cabeceo_confirmado_bpm_critico','ar-mc')}else log(`Cabeceo en Alerta media con BPM ${bpm()}: falta BPM crítico (&lt; 60), no sube por esta vía.`);return}
+ if(F.st===4){log('Cabeceo en Crítico: ya está en el nivel máximo.');return}
+ if(corr)hechoSevero('Cabeceo corroborado');
+ else if(F.st===0)ir(1,'cabeceo_sin_corroboracion','ar-np');
+ else log(`Cabeceo sin corroborar (PERCLOS ${f(per(),2)} &lt; 0,30): puede ser una mirada al tablero. No sube.`);
+};
+function ack(ok,tr,id){
+ if(!F.ack||id!==F.ack.id){log(`Respuesta con id ${id} ignorada: el núcleo espera ${F.ack?F.ack.id:'ninguna'}.`);return}
+ F.ack=null;
+ const s=F.st;
+ if(!ok){
+  if(s===2){pedirAck(7);ir(3,'ack_incorrecto','ar-lm')}
+  else if(s===3){pedirAck(7);ir(4,'ack_incorrecto','ar-mc')}
+  else if(s===4)reemitir('ack_incorrecto');
+  return;
+ }
+ const extra=recurrente()?['REPRODUCIR_VOZ (fatiga)','AVISO_SUPERVISOR (fatiga)']:[];
+ if(tr<=5000)ir(1,'ack_correcto','ar-bus',extra);
+ else{if(s===2)ir(1,'ack_correcto_lento','ar-bus',extra);else{pedirAck(s===4?7:10);ir(s-1,'ack_correcto_lento','ar-bus',extra)}}
+}
+function tick(dt){
+ F.t+=dt;
+ const v=$('cVis').checked,p=$('cPul').checked;
+ if(v)F.last.v=F.t;if(p)F.last.p=F.t;
+ // monitor de salud
+ for(const [k,lim,nom] of [['v',5,'vision'],['p',10,'wearable']]){
+  const sil=F.t-F.last[k];
+  if(!F.caido[k]&&sil>lim){F.caido[k]=true;log(`Monitor de salud: ${nom} callada ${f(sil)} s → EventoFalloSensor`);if(F.st!==5)ir(5,'fallo_sensor:'+nom,'ar-deg')}
+  else if(F.caido[k]&&sil<=lim){F.caido[k]=false;log(`Monitor de salud: ${nom} volvió → EventoRecuperacionSensor`)}
+ }
+ if(F.st===5&&!F.caido.v&&!F.caido.p){ir(0,'recuperacion_sensores',null)}
+ if(!v&&!p)return;
+ const ros=$('cRos').checked,sen=$('cSen').checked;
+ if(F.ack&&F.st>=2&&F.st<=4&&F.t-F.ack.t>=F.ack.v+2.5){
+  if(F.st===2){pedirAck(7);ir(3,'timeout_ack_leve_sin_respuesta','ar-lm')}
+  else if(F.st===3){pedirAck(7);ir(4,'timeout_ack_medio_sin_respuesta','ar-mc')}
+  else reemitir('timeout_ack_critico');
+ }
+ if(F.st===1){if(ros&&!sen&&v){F.calma+=dt;if(F.calma>=60)ir(0,'sin_eventos_60s','ar-pn')}else if(sen)F.calma=0}
+ if(F.st===0){if(sen&&ros&&v){F.tsen+=dt;if(F.tsen>=20)ir(1,'senales_leves_sostenidas','ar-np')}else F.tsen=0}
+ // buzzer con duración
+ if(F.buzOn&&F.buzOff>0&&F.t>=F.buzOff)setBuz(false,'apagado');
+ pulseraTick();
+}
+function setBuz(on,t){F.buzOn=on;$('buz').classList.toggle('on',on);$('buzT').textContent=t}
+function buzzer(d){F.buzGen++;if(d===0){setBuz(false,'apagado');F.buzOff=0}else if(d<0){setBuz(true,'continuo');F.buzOff=0}else{setBuz(true,d<1?'corto 0,2 s':'largo 2 s');F.buzOff=F.t+d}}
+/* pulsera del simulador */
+function pulseraApagar(){if(W.d){W.d=null}drawWatch()}
+function pulseraDesafio(id,v){
+ if(!$('cPul').checked){log(`La orden de verificación id ${id} no llega: la pulsera no está.`);return}
+ W.d={id,v,K:1+Math.floor(Math.random()*4),fase:'vib',n:0,on:false,tn:F.t,tfin:0};drawWatch();
+}
+function pulseraTick(){
+ const d=W.d;if(!d)return;
+ if(d.fase==='vib'&&F.t>=d.tn){
+  if(!d.on){if(d.n>=d.K){d.fase='esp';d.tfin=F.t}else{d.on=true;d.tn=F.t+0.2}}
+  else{d.on=false;d.n++;d.tn=F.t+0.3}
+  drawWatch();
+ }else if(d.fase==='esp'){
+  const r=1-(F.t-d.tfin)/d.v;$('bWin').style.width=Math.max(0,r*100)+'%';
+  if(r<=0){$('wFace').textContent='Ventana cerrada sin toque: la pulsera no envía nada.';W.d=null;drawWatch(true)}
+ }
+}
+function drawWatch(keep){
+ const d=W.d,pads=$('pads').children;
+ $('watch').classList.toggle('off',!$('cPul').checked);
+ $('motor').classList.toggle('vib',!!(d&&d.on));
+ $('dots').innerHTML=d?'<i></i>'.repeat(d.n+(d.on?1:0)):'';
+ for(const b of pads){b.disabled=!(d&&d.fase==='esp');b.classList.toggle('lit',!!(d&&d.fase==='esp'))}
+ if(d&&d.fase==='vib')$('wFace').textContent=`Verificación id ${d.id}: contá los pulsos`;
+ else if(d&&d.fase==='esp')$('wFace').textContent=`Tocá el pad con la cantidad de pulsos (${d.v} s)`;
+ else if(!keep&&!d){$('wFace').textContent='Esperando órdenes';$('bWin').style.width='0'}
+}
+$('pads').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!W.d||W.d.fase!=='esp')return;
+ const d=W.d,p=+b.dataset.p,tr=Math.round((F.t-d.tfin)*1000),ok=p===d.K;
+ W.d=null;drawWatch(true);$('bWin').style.width='0';
+ $('wFace').textContent=`Pad ${p}, eran ${d.K}: ${ok?'correcto':'incorrecto'} en ${f(tr/1000)} s. Sale la respuesta x3.`;
+ log(`Pulsera → núcleo: ack id ${d.id}, ${ok?'correcta':'incorrecta'}, ${tr} ms`);
+ ack(ok,tr,d.id);
+};
+$('sPer').oninput=()=>$('vPer').textContent=f(per(),2);
+$('sBpm').oninput=()=>{$('vBpm').textContent=bpm();$('vRisk').textContent=riesgo()};
+$('cPul').onchange=()=>{if(!$('cPul').checked){W.d=null}drawWatch()};
+$('x1').onclick=()=>{speed=1;$('x1').classList.add('on');$('x5').classList.remove('on')};
+$('x5').onclick=()=>{speed=5;$('x5').classList.add('on');$('x1').classList.remove('on')};
+$('bRst').onclick=reset;
+function meters(){
+ $('vT').textContent=f(F.t);
+ if(F.ack){const r=Math.min(1,(F.t-F.ack.t)/(F.ack.v+2.5));$('mAck').textContent=`id ${F.ack.id} · ${f(Math.max(0,F.ack.v+2.5-(F.t-F.ack.t)))} s`;$('bAck').style.width=r*100+'%'}else{$('mAck').textContent='ninguna';$('bAck').style.width='0'}
+ $('mCal').textContent=`${Math.floor(F.calma)} / 60 s`;$('bCal').style.width=Math.min(100,F.calma/60*100)+'%';
+ $('mSen').textContent=`${Math.floor(F.tsen)} / 20 s`;$('bSen').style.width=Math.min(100,F.tsen/20*100)+'%';
+ const n=F.epis.filter(x=>F.t-x<900).length;$('mEp').textContent=`${n} / 3`;$('bEp').style.width=Math.min(100,n/3*100)+'%';
+}
+reset();
+
+/* ================= RECORRIDO ================= */
+const PASOS=[
+ ['Visión publica cada cuadro',['n-vis','n-mqv'],'El conductor cierra los ojos. Cada cuadro produce un EventoVision, se envuelve en un Envelope, se convierte a JSON y sale por la cola POSIX. Unos 15 por segundo.','cola.enviar(envelope.to_json())   # mq_send con timeout=0'],
+ ['El lector recibe con espera acotada',['n-mqv','n-lv'],'El hilo lector despierta con el mensaje. Si en 1 s no llega nada vuelve a mirar el indicador de parada.','payload_json = cola_mq.recibir(timeout_seg=1.0)'],
+ ['Nueve verificaciones',['n-lv','n-ci'],'Se valida el JSON, la coherencia con la cola, la fecha, los duplicados; se le pone timestamp_recepcion, se anota actividad de la fuente y se encola.','self._procesar_mensaje_recibido(payload_json, origen, nombre_hilo)'],
+ ['La acumulación detecta el hecho',['n-ci','n-pre'],'Durante 1,5 s los cuadros solo alimentan detectores. En el cuadro en que el cierre llega a 1,5 s, el detector devuelve True con el ojo aún cerrado.','if timestamp - self.ts_inicio_cierre >= self.dur_min_microsueno:\n    self.microsueno_en_curso = True\n    return True'],
+ ['La máquina de estados decide',['n-fsm'],'Con la hora de recepción como reloj único, _desde_normal() pasa a ALERTA_LEVE y pide una verificación con id nuevo. Al entrar emite buzzer corto, verificación de 10 s y voz.','evento_proc = replace(evento_proc, timestamp=ts_fsm)\nsalida = self.fsm.procesar_evento(evento_proc)'],
+ ['Se guarda la sesión',['n-per'],'Hubo transición: se escribe el estado en un temporal, flush, fsync y os.replace. Un corte de energía deja el archivo viejo o el nuevo, nunca uno a medias.','os.fsync(f.fileno())\nos.replace(temporal, self.ruta)'],
+ ['El despachador rutea',['n-des','n-buz','n-emi'],'Le pregunta a cada actuador qué tipos atiende. El buzzer toma el aviso corto; el emisor UDP toma la verificación; la voz queda sin destinatario.','for act in self._actuadores:\n    if comando.tipo in act.tipos_soportados():\n        act.ejecutar(comando)'],
+ ['Tres copias por UDP',['n-emi','n-pul'],'El hilo emisor manda la orden a 192.168.4.20:5006 tres veces cada 50 ms, y antes de cada copia compara la generación.','for i in range(veces):\n    if trabajo.generacion != self._generacion: return\n    transporte.sendto(trabajo.datos)'],
+ ['La pulsera ejecuta una sola vez',['n-pul'],'udp_recibir() lee la primera copia, aprende la IP de la Pi y marca el id_paquete. Las otras dos se descartan. desafio_iniciar() sortea K entre 1 y 4.','if (idpaq >= 0 && dedup_ya_visto(idpaq)) return true;\ndedup_marcar(idpaq);'],
+ ['El conductor responde',['n-pul','n-rec'],'Tras K pulsos se abren los pads. El conductor toca el correcto a los 2,14 s; la respuesta sale tres veces hacia el puerto 5005.','red_enviar_ack(des_id_secuencia, ok, tr);'],
+ ['El receptor la convierte en cola',['n-rec','n-mqw'],'recvfrom() recibe, construir_evento() arma un EventoAckWearable, las copias repetidas se descartan por id_secuencia y la primera se publica.','self._cola.enviar(envelope.to_json())'],
+ ['De vuelta en la máquina de estados',['n-mqw','n-lp','n-ci','n-fsm'],'La respuesta no pasa por la acumulación. _procesar_ack(): id coincide, correcta en menos de 5 s → PRE_ALERTA. La transición emite APAGAR_TODO.','if tr <= 5000: estado = PRE_ALERTA'],
+ ['Detención con prioridad',['n-des','n-buz','n-emi','n-pul'],'El despachador vacía su cola y encola APAGAR_TODO. El buzzer se apaga; el emisor sube la generación y manda la orden 10 tres veces. Si pasan 60 s sin hechos, vuelve a NORMAL.','descartados = self._vaciar_cola()\nself._cola.put(comando)']
+];
+let paso=0;
+function verPaso(){
+ const [t,ns,x,c]=PASOS[paso];
+ document.querySelectorAll('#recorrido .node').forEach(n=>n.classList.toggle('hot',ns.includes(n.id)));
+ $('pTit').textContent=t;$('pTxt').textContent=x;$('pCode').textContent=c;$('pNum').textContent=`Paso ${paso+1} de ${PASOS.length}`;
+ $('pPrev').disabled=paso===0;$('pNext').disabled=paso===PASOS.length-1;
+}
+$('pPrev').onclick=()=>{if(paso>0){paso--;verPaso()}};
+$('pNext').onclick=()=>{if(paso<PASOS.length-1){paso++;verPaso()}};
+document.addEventListener('keydown',e=>{const r=$('recorrido').getBoundingClientRect();if(r.top>innerHeight*0.6||r.bottom<innerHeight*0.3)return;if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')$('pNext').click();if(e.key==='ArrowLeft')$('pPrev').click()});
+verPaso();
+
+/* ================= COLAS ================= */
+let Q;
+function qReset(){Q={items:[],d:0,acP:0,acC:0,age:0,blk:0,held:null,pause:false};$('qMsg').textContent='';$('qPause').textContent='Frenar el consumidor';$('qPause').classList.remove('on');qDraw()}
+function qPush(it){
+ const cap=+$('sCap').value;
+ if(Q.items.length<cap){Q.items.push(it);return true}
+ if($('sPol').value==='d'){Q.d++;return false}
+ return null;
+}
+function qTick(dt,now){
+ const prod=+$('sProd').value,cons=+$('sCons').value;
+ if(Q.held){Q.blk+=dt;if(qPush(Q.held))Q.held=null}
+ else{Q.acP+=dt*prod;while(Q.acP>=1&&!Q.held){Q.acP--;const it={t:now,f:false};if(qPush(it)===null)Q.held=it}}
+ if(!Q.pause){Q.acC+=dt*cons;while(Q.acC>=1){Q.acC--;const it=Q.items.shift();if(!it)break;Q.age=Q.age*0.8+(now-it.t)*0.2;if(it.f)$('qMsg').textContent='El aviso de falla llegó al hilo principal.'}}
+ else Q.acC=0;
+}
+function qDraw(){
+ const cap=+$('sCap').value;
+ $('slots').hidden=cap>10;$('qbar').hidden=cap<=10;
+ if(cap<=10)$('slots').innerHTML=Array.from({length:cap},(_,i)=>{const it=Q.items[i];return `<i class="${it?(it.f?'f':'v'):''}"></i>`}).join('');
+ else $('qfill').style.width=Q.items.length/cap*100+'%';
+ $('qN').textContent=`${Q.items.length} / ${cap}`;$('qD').textContent=Q.d;$('qAge').textContent=Math.round(Q.age*1000)+' ms';$('qB').textContent=f(Q.blk)+' s';
+ $('vProd').textContent=$('sProd').value+' msg/s';$('vCons').textContent=$('sCons').value+' msg/s';
+}
+$('qPause').onclick=()=>{Q.pause=!Q.pause;$('qPause').textContent=Q.pause?'Liberar el consumidor':'Frenar el consumidor';$('qPause').classList.toggle('on',Q.pause)};
+$('qFail').onclick=()=>{const r=qPush({t:performance.now()/1000,f:true});$('qMsg').textContent=r?'El aviso de falla entró en la cola.':r===false?'Cola llena: el aviso de falla se perdió. Por eso la cola interna tiene 256 lugares.':'Cola llena: el monitor de salud queda bloqueado esperando lugar.'};
+$('qRst').onclick=qReset;$('sCap').onchange=$('sPol').onchange=qReset;
+const FIN=['Devuelve el texto del mensaje. El hilo lo pasa a _procesar_mensaje_recibido().','BusyError: venció la espera. Devuelve None, el hilo vuelve al while y mira _parar. No es una falla.','SignalError: la señal despertó la llamada (EINTR). Se trata igual que un vencimiento: el hilo ve _parar activado y termina en orden, sin ensuciar el registro.','OSError: falla real. Se cuenta, se lanza ErrorAdaptadorMQ, el lector la registra y espera 0,5 s para no inundar el registro.'];
+document.querySelectorAll('.fin [data-f]').forEach(b=>b.onclick=()=>{const k=+b.dataset.f;for(let i=0;i<4;i++)$('f'+i).classList.toggle('hl',i===k);$('fTxt').textContent=FIN[k]});
+qReset();
+
+/* ================= UDP ================= */
+let U;
+function uReset(full){
+ if(full||!U)U={ring:Array(16).fill(null),idx:0,next:1,gen:0,ses:1,offAt:0};
+ $('uLog').innerHTML='';uRing();
+}
+function uLog(t){const li=document.createElement('li');li.innerHTML=t;$('uLog').prepend(li);while($('uLog').children.length>20)$('uLog').lastChild.remove()}
+function uRing(){$('ring').innerHTML=U.ring.map((v,i)=>`<i class="${i===(U.idx+15)%16&&v!==null?'cur':''}">${v===null?'·':v}</i>`).join('')}
+function uSend(tipo){
+ const sent=performance.now(),id=U.next++,gen=U.gen,p=+$('sLoss').value/100,crit=true,cls=tipo===8?'a':'s',nom=tipo===8?'verificación':'APAGAR_TODO';
+ if(tipo===10){U.gen++}
+ uLog(`Pi: ${nom}, id_paquete ${id}, generación ${tipo===10?U.gen:gen}`);
+ for(let k=0;k<3;k++){
+  setTimeout(()=>{
+   const myGen=tipo===10?U.gen:gen;
+   const el=document.createElement('div');el.className='pk '+cls;el.textContent=id;el.style.top=(14+k*40)+'px';$('lane').appendChild(el);
+   if(tipo===8&&$('uGen').checked&&U.gen!==gen){el.className='pk ab';el.textContent='×';uLog(`Copia ${k+1} de la verificación ${id} abandonada: la generación cambió`);setTimeout(()=>el.remove(),1500);return}
+   const lost=Math.random()<p;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.left=`calc(100% - 130px)`}));
+   if(lost)setTimeout(()=>el.classList.add('x'),600);
+   setTimeout(()=>{
+    el.remove();
+    if(lost){uLog(`Copia ${k+1} de id ${id} perdida en el aire`);return}
+    if(U.ring.includes(id)){uLog(`Pulsera: id_paquete ${id} ya visto → descarta la copia`);return}
+    U.ring[U.idx]=id;U.idx=(U.idx+1)%16;uRing();
+    if(tipo===10)U.offAt=performance.now();
+    uLog(tipo===8?(U.offAt>sent?`<b>Pulsera ejecuta la verificación ${id} después de la detención</b>: el motor vuelve a vibrar. La primera copia se había perdido y no había contador de generación.`:`<b>Pulsera ejecuta la verificación</b> (id_paquete ${id})`):`<b>Pulsera ejecuta APAGAR_TODO</b>: motor apagado, verificación cancelada`);
+   },reduce?0:1250);
+  },k*500);
+ }
+}
+$('uAck').onclick=()=>uSend(8);$('uOff').onclick=()=>uSend(10);
+$('uRe').onclick=()=>{U.ses++;U.next=$('uRnd').checked?Math.floor(1e5+Math.random()*9e5):1;U.gen=0;uLog(`Núcleo reiniciado. id_paquete arranca en ${U.next}${$('uRnd').checked?' (sorteado)':' (cero): choca con los ids que la pulsera recuerda'}`)};
+$('sLoss').oninput=()=>{const p=+$('sLoss').value/100;$('vLoss').textContent=Math.round(p*100)+' %';try{katex.render(`P(\\text{perder las 3}) = p^{3} = ${f(p,2)}^{3} = ${f(p**3,4)}`,$('pTex'),{displayMode:true,throwOnError:false})}catch(e){$('pTex').textContent=`P = ${f(p**3,4)}`}};
+uReset(true);$('sLoss').oninput();
+
+/* ================= GRÁFICOS ================= */
+function plot(svg,o){
+ const w=svg.clientWidth||600,h=svg.clientHeight||260,L=44,R=12,T=14,B=26;
+ const X=x=>L+(x-o.x0)/(o.x1-o.x0)*(w-L-R),Y=y=>T+(1-(y-o.y0)/(o.y1-o.y0))*(h-T-B);
+ let s='';
+ for(const [a,b] of o.shade||[])s+=`<rect x="${X(a)}" y="${T}" width="${Math.max(1,X(b)-X(a))}" height="${h-T-B}" fill="rgba(93,134,196,.25)"/>`;
+ for(const g of o.yt)s+=`<line x1="${L}" x2="${w-R}" y1="${Y(g)}" y2="${Y(g)}" stroke="#263754"/><text x="${L-6}" y="${Y(g)+4}" text-anchor="end">${o.yf(g)}</text>`;
+ for(let x=Math.ceil(o.x0);x<=o.x1;x+=o.xs)s+=`<text x="${X(x)}" y="${h-8}" text-anchor="middle">${x} s</text>`;
+ for(const l of o.lines||[])s+=`<line x1="${L}" x2="${w-R}" y1="${Y(l.y)}" y2="${Y(l.y)}" stroke="${l.c}" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${w-R-4}" y="${Y(l.y)-5}" text-anchor="end" style="fill:${l.c}">${l.t}</text>`;
+ for(const sr of o.series){let d='';sr.x.forEach((x,i)=>{if(x<o.x0)return;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(sr.y[i]).toFixed(1)});s+=`<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||1.8}" ${sr.dash?'stroke-dasharray="4 4"':''}/>`}
+ for(const m of o.marks||[])s+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="${m.r||5}" fill="${m.c}"/>`+(m.t?`<text x="${X(m.x)}" y="${Y(m.y)-10}" text-anchor="middle" style="fill:${m.c}">${m.t}</text>`:'');
+ svg.innerHTML=s;
+}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r())}
+
+/* ================= DETECTORES ================= */
+let esc='normal';
+function senal(tipo){
+ const r=rng(7),t=[],e=[];const base=0.31;
+ const ev={normal:[[1.2,.18],[3.4,.2],[5.9,.16],[8.3,.2]],micro:[[1.0,.18],[3.0,2.4],[8.6,.18]],ruido:[[0.6,1.7],[4.2,1.7],[7.6,1.7]],pesados:[[0.6,.36],[1.7,.4],[2.9,.38],[3.9,1.2],[5.8,.4],[6.9,.38],[8,.4],[9.1,.36]]}[tipo];
+ for(let n=0;n<=150;n++){
+  const tt=n/15;let v=base+gauss(r)*(tipo==='ruido'?0.012:0.007);
+  for(const [c,d] of ev){if(tt>=c&&tt<=c+d){const u=(tt-c)/d;let k;if(tipo==='ruido'){const ramp=0.75/d;k=u<ramp?u/ramp:u>1-ramp?(1-u)/ramp:1}else{const ramp=Math.min(.35,.12/d);k=u<ramp?u/ramp:u>1-ramp?(1-u)/ramp:1}v=base-(base-0.09)*k+gauss(r)*(tipo==='ruido'?0.03:0.006)}}
+  t.push(tt);e.push(v);
+ }
+ return{t,e};
+}
+function detectar(t,e,hys){
+ const uc=0.20,ua=hys?0.26:0.20;let cerrado=false,t0=0,mic=false,last=-9,b=[],m=[],cambios=0,shade=[],tc=0;
+ for(let i=0;i<t.length;i++){
+  const ear=e[i],ts=t[i];
+  if(!cerrado&&ear<uc){cerrado=true;t0=ts;mic=false;cambios++}
+  else if(cerrado&&ear<ua){if(!mic&&ts-t0>=1.5){mic=true;m.push({x:ts,y:ear})}}
+  else if(cerrado&&ear>ua){cerrado=false;cambios++;shade.push([t0,ts]);tc+=ts-t0;const dur=ts-t0;if(dur<=0.4&&ts-last>=0.25){b.push({x:ts,y:ear});last=ts}}
+ }
+ if(cerrado){shade.push([t0,t.at(-1)]);tc+=t.at(-1)-t0}
+ return{b,m,cambios,shade,per:tc/(t.at(-1)-t[0])};
+}
+function drawDet(){
+ const {t,e}=senal(esc),hys=$('dHys').checked,r=detectar(t,e,hys);
+ plot($('dChart'),{x0:0,x1:10,xs:2,y0:0,y1:0.4,yt:[0,0.1,0.2,0.3,0.4],yf:v=>f(v,1),shade:r.shade,
+  lines:hys?[{y:0.20,c:'#4cc3ff',t:'cierra 0,20'},{y:0.26,c:'#5d86c4',t:'abre 0,26'}]:[{y:0.20,c:'#4cc3ff',t:'umbral único 0,20'}],
+  series:[{x:t,y:e,c:'#f7eef6',w:1.6}],
+  marks:r.b.map(p=>({x:p.x,y:0.36,c:'#5d86c4',r:5})).concat(r.m.map(p=>({x:p.x,y:0.36,c:'#4cc3ff',r:7,t:'microsueño'})))});
+ $('dB').textContent=r.b.length;$('dM').textContent=r.m.length;$('dC').textContent=r.cambios;$('dP').textContent=f(r.per,2);
+}
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{esc=b.dataset.sc;document.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x===b));drawDet()});
+$('dHys').onchange=drawDet;
+
+/* ================= PULSO ================= */
+let etapa='ma';
+function ppg(hr){
+ const fs=50,dur=16,N=dur*fs,T=60/hr,x=[];
+ for(let n=0;n<N;n++){const t=n/fs;let s=0;for(let k=-1;k<dur/T+2;k++){const d=t-k*T;s+=Math.exp(-((d-0.12)**2)/(2*0.06**2))+0.85*Math.exp(-((d-0.52)**2)/(2*0.05**2))}x.push(50000+150*Math.sin(2*Math.PI*0.07*t)+400*s+3*Math.sin(n*1.7)*Math.cos(n*0.31))}
+ return x;
+}
+function procesar(x,ref){
+ const fs=50,a=0.9372;let dc=x[0],ma=[],sum=0,env=0,last=null;const ac=[],y=[],th=[],pk=[],bpms=[];
+ for(let n=0;n<x.length;n++){
+  dc=dc*a+x[n]*(1-a);const v=x[n]-dc;ac.push(v);ma.push(v);sum+=v;if(ma.length>12)sum-=ma.shift();const s=sum/ma.length;y.push(s);
+  const ab=Math.abs(s);if(ab>3000)env*=0.95;else if(ab>env)env=ab;else env*=0.98;const thr=Math.max(0.35*env,30);th.push(thr);
+  if(n>=152){const y0=y[n-2],y1=y[n-1],y2=y[n];
+   if(y1>y0&&y1>y2&&y1>=th[n-1]){const t1=(n-1)/fs;if(last===null||!ref||t1-last>=0.5){const den=y0-2*y1+y2;const dl=Math.abs(den)>1e-9?0.5*(y0-y2)/den:0;const tb=t1+dl/fs;if(last!==null){const b=60/(tb-last);if(b>=40&&b<=120)bpms.push(b)}pk.push({x:t1,y:y1});last=tb}}}
+ }
+ return{ac,y,th,pk,bpms};
+}
+function drawPulso(){
+ const hr=+$('sHr').value,ref=$('pRef').checked,x=ppg(hr),r=procesar(x,ref),t=x.map((_,i)=>i/50),x0=6,x1=16;
+ const vis=r.pk.filter(p=>p.x>=x0);
+ let o;
+ if(etapa==='raw'){const seg=x.slice(300);const lo=Math.min(...seg),hi=Math.max(...seg);o={y0:lo-50,y1:hi+50,series:[{x:t,y:x,c:'#f7eef6'}],yf:v=>Math.round(v)}}
+ else if(etapa==='ac'){const seg=r.ac.slice(300);o={y0:Math.min(...seg)*1.15,y1:Math.max(...seg)*1.15,series:[{x:t,y:r.ac,c:'#f7eef6'}],yf:v=>Math.round(v)}}
+ else{const seg=r.y.slice(300);o={y0:Math.min(...seg)*1.2,y1:Math.max(...seg)*1.3,series:[{x:t,y:r.y,c:'#f7eef6'},{x:t,y:r.th,c:'#5d86c4',dash:true,w:1.4}],yf:v=>Math.round(v),marks:vis.map(p=>({x:p.x,y:p.y,c:'#4cc3ff',r:5}))}}
+ const span=o.y1-o.y0;let st=Math.pow(10,Math.floor(Math.log10(span/3)));if(span/st>8)st*=2;o.yt=[];for(let g=Math.ceil(o.y0/st)*st;g<=o.y1;g+=st)o.yt.push(g);
+ plot($('pChart'),Object.assign({x0,x1,xs:2},o));
+ $('pReal').textContent=hr;$('vHr').textContent=hr+' lpm';$('pN').textContent=vis.length;
+ if(ref){const b=r.bpms.slice(-16).sort((a,b)=>a-b),n=b.length,med=n?(n%2?b[(n-1)/2]:(b.at(n/2-1)+b.at(n/2))/2):0;$('pMed').textContent=Math.round(med)}
+ else{const ps=vis.map(p=>p.x);$('pMed').textContent=ps.length>1?Math.round((ps.length-1)/(ps.at(-1)-ps[0])*60):0}
+ $('pMed').style.color=Math.abs(+$('pMed').textContent-hr)>5?'var(--rose)':'';
+}
+document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{etapa=b.dataset.pg;document.querySelectorAll('[data-pg]').forEach(x=>x.classList.toggle('on',x===b));drawPulso()});
+$('sHr').oninput=$('pRef').onchange=drawPulso;
+const ro=new ResizeObserver(()=>{drawDet();drawPulso()});ro.observe($('dChart'));ro.observe($('pChart'));
+
+/* ================= FIRMWARE ================= */
+let C;
+function cReset(){C={st:1,t0:0,now:0,wifi:true,limpio:false,aviso:'no',fase:0,tcheck:0,mot:false};$('wLog').innerHTML='';$('wVib').checked=false;cDraw()}
+function cLog(t){const li=document.createElement('li');li.innerHTML=`<b>${f(C.now)} s</b> · ${t}`;$('wLog').prepend(li);while($('wLog').children.length>12)$('wLog').lastChild.remove()}
+function cIr(st,t){C.st=st;C.t0=C.now;C.fase=0;if(st===1)C.aviso='no';cLog(t)}
+function cTick(dt){
+ C.now+=dt;const e=C.now-C.t0;
+ C.mot=$('wVib').checked;
+ if(C.st===1&&!C.wifi){$('wVib').checked=false;C.mot=false;cIr(0,'WIFI_EVENT_STA_DISCONNECTED → <b>detener_actuadores()</b>, motor apagado; pasa a RED_CONECTANDO_PI')}
+ else if(C.st===0){
+  if(C.wifi&&e>1){cIr(1,'GOT_IP: vuelve a RED_OPERANDO_PI');}
+  else if(!C.wifi&&e>=60){if(C.limpio){if(C.fase===0){C.fase=1;cLog('Pasó 1 min, pero llegó la orden 99: la pérdida era esperada. Sigue buscando la Pi, sin aviso.')}}else cIr(2,'1 minuto sin la Pi y sin orden 99 → RED_CONMUTAR_CAMION')}
+ }else if(C.st===2){
+  if(C.fase===0&&e>2){C.fase=1;C.aviso='en curso';cLog('Asociada a la red de respaldo (DHCP). xTaskCreate(tarea_aviso): HTTPS con TLS')}
+  if(C.fase===1&&e>5){C.aviso='OK';cIr(3,'El servicio confirmó el aviso → RED_MODO_TESTIGO');C.tcheck=C.now}
+ }else if(C.st===3){
+  if(C.now-C.tcheck>=20){C.tcheck=C.now;if(C.wifi)cIr(1,'Revisión de 20 s: la red de la Pi está → RED_OPERANDO_PI');else cLog('Revisión de 20 s: la Pi sigue sin aparecer')}
+ }
+}
+function cDraw(){
+ for(let i=0;i<4;i++)$('c'+i).classList.toggle('hot',C.st===i);
+ $('wT').textContent=C.st===1?'0 s':Math.floor(C.now-C.t0)+' s';
+ $('wMot').textContent=C.mot?'vibra':'apagado';$('wAv').textContent=C.aviso;
+ const led=[['#ffc27a','ámbar'],['#7fd1b0','verde'],['#ffc27a','ámbar'],['#7fb0f0','violeta']][C.st];$('wLed').style.background=led[0];$('wLedT').textContent=led[1];
+ const activo=C.mot||C.st===0||C.st===2;
+ $('wWait').innerHTML=activo?'<b>vTaskDelay(20 ms)</b>: hay algo en curso, sin reposo ligero':'<b>select() hasta 100 ms</b> sobre el socket: reposo ligero permitido';
+}
+$('wCut').onclick=()=>{C.wifi=false;C.limpio=false;cLog('La Raspberry se apaga de golpe: no envía la orden 99')};
+$('w99').onclick=()=>{C.wifi=false;C.limpio=true;cLog('Llegan APAGAR_TODO ×3 y la orden 99 ×3: apagado_limpio_recibido = true. Después se va la red.')};
+$('wBack').onclick=()=>{C.wifi=true;C.limpio=false;cLog('La red de la Pi vuelve. La primera orden anula cualquier anuncio de apagado.')};
+cReset();
+
+/* ================= HILOS ================= */
+const HIL=[['Principal','Orquestador.correr()','cola interna, 1 s'],['Lector de visión','_loop_lector()','mq_receive, 1 s'],['Lector de pulsera','_loop_lector()','mq_receive, 1 s'],['Monitor de salud','_loop_monitor_salud()','_parar.wait(1 s)'],['Receptor de red','_bucle_receptor()','recvfrom, 0,5 s'],['Despachador','_bucle_trabajador()','cola.get(), sin límite'],['Emisor de red','hilo del ActuadorWearable','cola.get(), sin límite']];
+const SEQ=[
+ [0,[],'Linux entrega SIGINT. El manejador solo hace self._parar.set()'],
+ [250,[3],'Monitor de salud: _parar.wait() se corta en el acto y sale del lazo'],
+ [500,[1,2],'Lectores: SignalError tratado como vencimiento; ven _parar y salen'],
+ [800,[4],'Receptor: vence su espera de 0,5 s, ve que ya no está activo y sale'],
+ [1100,[0],'Principal: correr() ve gestor.activo en False y termina; empieza detener()'],
+ [1500,[],'Se guarda la sesión con escritura atómica ("apagado_ordenado")'],
+ [1900,[5],'Despachador: recibe el centinela por su cola y sale; join del hilo'],
+ [2400,[],'Emisor: APAGAR_TODO ×3 y orden 99 ×3 a la pulsera'],
+ [2900,[6],'Emisor: centinela, join con tope de 2 s y cierre del socket'],
+ [3300,[],'Gestor: join de los hilos con tope de 5 s, cierre de las colas POSIX y restauración de los manejadores de señales']
+];
+let hT=[];
+function hReset(){hT.forEach(clearTimeout);hT=[];$('thr').innerHTML=HIL.map((h,i)=>`<div class="thr"><div><b>${h[0]}</b><div class="small mute">${h[1]}</div></div><div class="w small mute">espera en ${h[2]}</div><span class="pill" id="h${i}">bloqueado</span></div>`).join('');$('hLog').innerHTML='';$('hGo').disabled=false}
+$('hGo').onclick=()=>{$('hGo').disabled=true;for(const [ms,ids,t] of SEQ)hT.push(setTimeout(()=>{ids.forEach(i=>{const p=$('h'+i);p.textContent='terminó';p.className='pill done'});if(!ids.length&&ms===0)HIL.forEach((_,i)=>{const p=$('h'+i);p.textContent='aviso recibido';p.className='pill go'});const li=document.createElement('li');li.textContent=t;$('hLog').appendChild(li)},reduce?0:ms))};
+$('hRst').onclick=hReset;hReset();
+
+
+/* ================= REDES ================= */
+const CAPAS=[
+ ['Aplicación','Define el formato y el significado de los mensajes entre programas.','Protocolo propio en JSON con tres mensajes: orden, telemetría y respuesta. Acá se agrega la confiabilidad que UDP no da: 3 copias, id_paquete, id_secuencia y contador de generación.','NeuroDrive_Wearable/protocolo.py · _serializar_orden() línea 129 · construir_evento() línea 286<br>NeuroDrive_Firmware/components/red/include/protocolo_nd.h<br>NeuroDrive_Firmware/components/red/red.c · telemetria_update() línea 503'],
+ ['Transporte','Lleva datos entre procesos, identificados por puerto. TCP agrega conexión, orden y retransmisión; UDP no.','UDP. La Pi escucha en el puerto 5005 (telemetría y respuestas) y la pulsera en el 5006 (órdenes).','NeuroDrive_Wearable/receptor_wearable.py · iniciar() línea 97 · _bucle_receptor() línea 159<br>NeuroDrive_Wearable/actuador_wearable.py · _enviar_trabajo() línea 256<br>NeuroDrive_Firmware/components/red/red.c · udp_recibir() línea 363'],
+ ['Red','Direccionamiento lógico y ruteo. La máscara decide si un destino está en la misma red o hay que pasar por la puerta de enlace.','IPv4 en 192.168.4.0/24. La Pi es 192.168.4.1 (puerta de enlace) y la pulsera 192.168.4.20 fija. ARP traduce la IP de la Pi a su MAC.','NeuroDrive_Firmware/components/red/red.c · wifi_start_sta_ip_fija() línea 173<br>neurodrive_ap.sh (raíz del repositorio) · ipv4.addresses 192.168.4.1/24'],
+ ['Enlace','Arma tramas, direcciona por MAC, controla el acceso al medio compartido y detecta errores con un CRC.','Wi-Fi 802.11 con WPA2-PSK (AES-CCMP). Acceso por CSMA/CA con confirmación de cada trama. La pulsera es estación; la Pi, punto de acceso.','NeuroDrive_Firmware/components/red/red.c · wifi_start_sta_ip_fija() línea 173 · wifi_event_handler() línea 148<br>neurodrive_ap.sh (raíz del repositorio) · 802-11-wireless.mode ap, WPA2'],
+ ['Física','Convierte los bits en señal sobre el medio.','Radio de 2,4 GHz en el canal 6 (2437 MHz). El código solo elige el canal; la modulación la decide la radio según la velocidad.','neurodrive_ap.sh (raíz del repositorio) · CANAL="6" y 802-11-wireless.channel']];
+let capa=1;
+function verCapa(){
+ $('lstack').innerHTML=CAPAS.map((c,i)=>`<button data-l="${i}" class="${i===capa?'on':''}">${5-i}. ${c[0]}</button>`).join('');
+ const c=CAPAS[capa];
+ $('lcard').innerHTML=`<h3 style="margin-top:0">Capa de ${c[0].toLowerCase()}</h3><dl><dt>Qué es</dt><dd>${c[1]}</dd><dt>En NeuroDrive</dt><dd>${c[2]}</dd></dl>`;
+}
+$('lstack').onclick=e=>{const b=e.target.closest('[data-l]');if(b){capa=+b.dataset.l;verCapa()}};
+verCapa();
+const MSG={tele:'{"v":1,"msg":"telemetria","bpm":68,"ack_recibido":false,"secuencia_replicada":false,"bateria":81,"id_paquete":57}',orden:'{"v":1,"tipo":8,"intensidad":0,"duracion_ms":10000,"id_secuencia":12,"id_paquete":734511902}',ack:'{"v":1,"msg":"ack","id_secuencia":12,"secuencia_correcta":true,"tiempo_respuesta_ms":2140}'};
+let msg='tele';
+function verEnc(){
+ const j=MSG[msg],n=new TextEncoder().encode(j).length;
+ const seg=[['Cabecera 802.11 (MAC)',24,'#2c4166'],['Cabecera CCMP (WPA2)',8,'#3d5478'],['LLC/SNAP',8,'#4a6797'],['IPv4',20,'#5d86c4'],['UDP',8,'#7fb0f0'],['JSON (aplicación)',n,'#4cc3ff'],['MIC de CCMP',8,'#3d5478'],['FCS (CRC-32)',4,'#2c4166']];
+ const tot=seg.reduce((a,s)=>a+s[1],0);
+ $('encJson').textContent=j;
+ $('encBar').innerHTML=seg.map(s=>`<i style="width:${s[1]/tot*100}%;background:${s[2]}" title="${s[0]}: ${s[1]} B"></i>`).join('');
+ $('encL').innerHTML=seg.map(s=>`<li><i style="background:${s[2]}"></i><span>${s[0]}: <b>${s[1]}&nbsp;B</b></span></li>`).join('');
+ $('encU').textContent=n+' B';$('encT').textContent=tot+' B';$('encE').textContent=Math.round(n/tot*100)+' %';
+ const lab=$('encR').previousElementSibling;
+ if(msg==='tele'){lab.textContent='Cada 2 s, en bit/s';$('encR').textContent=Math.round(tot*8/2)}else{lab.textContent='Con 3 copias';$('encR').textContent=3*tot+' B'}
+}
+document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{msg=b.dataset.msg;document.querySelectorAll('[data-msg]').forEach(x=>x.classList.toggle('on',x===b));verEnc()});
+verEnc();
+
+/* ================= INDICADORES ================= */
+const IND=[["EAR", "Relación de aspecto del ojo (Eye Aspect Ratio): cociente entre la apertura vertical de los párpados y el ancho del ojo, calculado con 6 puntos del contorno. No depende de la distancia a la cámara.", "Cerca de 0,31 con el ojo abierto en el conductor calibrado; tiende a cero al cerrarse. Llega un valor por ojo en cada cuadro, unos 15 por segundo, y el núcleo usa el promedio de los dos.", "\\mathrm{EAR} = \\frac{\\lVert p_2 - p_6\\rVert + \\lVert p_3 - p_5\\rVert}{2\\,\\lVert p_1 - p_4\\rVert}", ["<b>NeuroDrive_Vision/analizador_ojos.py</b> · AnalizadorOjos._calcular_ear() línea 305 · _aplicar_histeresis() línea 343", "<b>config/config.yaml</b> · ear_base, factor_ear_cierre, factor_ear_apertura línea 84", "<b>common/contratos.py</b> · EventoVision línea 101 (ear_izquierdo, ear_derecho)", "<b>NeuroDrive_Core/pre_fsm.py</b> · PreFSM._procesar_vision() línea 539"]], ["Parpadeo", "Cierre breve del ojo, de 150 a 400 ms. Una persona alerta parpadea de 15 a 20 veces por minuto; con somnolencia, menos seguido y más largo.", "EAR por debajo de 0,20 y de vuelta por encima de 0,26 en 0,4 s o menos, con al menos 0,25 s desde el anterior. Se cuentan los de los últimos 60 s.", "\\text{parpadeos por minuto} = \\#\\{\\text{parpadeos en los últimos } 60\\ \\text{s}\\}", ["<b>NeuroDrive_Vision/analizador_ojos.py</b> · AnalizadorOjos._clasificar_parpadeo() línea 407", "<b>NeuroDrive_Core/pre_fsm.py</b> · DetectorParpadeos.procesar() línea 89"]], ["Microsueño", "Cierre ocular sostenido de uno o más segundos durante el cual el conductor pierde la percepción del entorno sin registrarlo.", "Cierre de 1,5 s o más. Se informa en el cuadro en que se cumple, con el ojo todavía cerrado. Desde Normal lleva a Alerta leve.", "", ["<b>NeuroDrive_Core/pre_fsm.py</b> · DetectorMicrosuenos.procesar() línea 158", "<b>NeuroDrive_Core/fsm.py</b> · FSM._desde_normal() línea 446"]], ["PERCLOS", "Porcentaje del tiempo con los ojos cerrados dentro de una ventana. Es un indicador de transición hacia el sueño.", "Ventana de 60 s, ponderada por tiempo y no por cuadros. Un PERCLOS de 0,30 o más corrobora un cabeceo.", "\\mathrm{PERCLOS}(t) = \\frac{\\sum_i c_i\\,\\Delta t_i}{\\sum_i \\Delta t_i}", ["<b>NeuroDrive_Core/pre_fsm.py</b> · VentanaPERCLOS.procesar() línea 311 · VentanaPERCLOS.calcular() línea 328", "<b>NeuroDrive_Vision/analizador_ojos.py</b> · AnalizadorOjos._calcular_perclos() línea 377 (versión del programa de visión)", "<b>config/config.yaml</b> · perclos_corroborar_cabeceo línea 33"]], ["MAR y bostezo", "Relación de aspecto de la boca: el mismo cociente que el EAR sobre el contorno de los labios. Un bostezo aislado no dice mucho; acumulados indican fatiga.", "Bostezo: MAR por encima de 0,60 durante al menos 1 s; termina debajo de 0,54. Se guardan los de los últimos 15 minutos.", "", ["<b>NeuroDrive_Vision/analizador_boca.py</b> · AnalizadorBoca._calcular_mar() línea 268 · _aplicar_histeresis() línea 305", "<b>config/config.yaml</b> · umbral_mar_bostezo línea 107", "<b>common/contratos.py</b> · EventoVision línea 101 (mar)", "<b>NeuroDrive_Core/pre_fsm.py</b> · DetectorBostezos.procesar() línea 201"]], ["Cabeceo: pitch, yaw y roll", "Orientación de la cabeza en tres ángulos: pitch (hacia adelante o atrás), yaw (giro a los lados) y roll (inclinación lateral). El cabeceo es la caída de la cabeza hacia adelante por pérdida del tono muscular.", "Pitch más de 15° sobre la postura habitual durante 0,8 s; termina debajo de 12,75°. Se anula con un giro de más de 35°: el conductor está mirando un espejo. Solo cuenta como sueño si el PERCLOS lo corrobora.", "", ["<b>NeuroDrive_Vision/analizador_cabeza.py</b> · AnalizadorCabeza._matriz_rotacion_a_euler() línea 285 · procesar() línea 373", "<b>config/config.yaml</b> · umbral_pitch_grados línea 129", "<b>NeuroDrive_Core/pre_fsm.py</b> · DetectorCabeceos.procesar() línea 257", "<b>NeuroDrive_Core/fsm.py</b> · FSM._desde_normal() línea 446"]], ["Frecuencia cardíaca y nivel de riesgo", "Latidos por minuto. Desciende en la transición al sueño; no alcanza por sí sola, pero distingue un cabeceo de sueño de una inclinación deliberada.", "La pulsera la manda cada 2 s. El núcleo la clasifica: menos de 70 lpm, alerta; menos de 60, crítico; sin contacto llega null y queda desconocida.", "\\mathrm{BPM} = \\frac{60}{\\Delta t_{\\text{entre latidos}}\\ [\\mathrm{s}]}", ["<b>NeuroDrive_Firmware/components/bpm_max30102/bpm_max30102.c</b> · max30102_task() línea 254", "<b>NeuroDrive_Core/pre_fsm.py</b> · ClasificadorBPM.clasificar() línea 391"]], ["Fotopletismografía y onda dicrótica", "Medir el volumen de sangre por la luz que refleja la piel: cada latido cambia la luz reflejada. La onda dicrótica es un segundo máximo que deja el cierre de la válvula aórtica.", "MAX30102 con LED infrarrojo a 50 muestras por segundo. El período refractario de 0,5 s evita contar la onda dicrótica como otro latido.", "", ["<b>NeuroDrive_Firmware/components/bpm_max30102/bpm_max30102.c</b> · parámetros de detección línea 38 · max30102_task() línea 254"]], ["Calibración del conductor", "Medición inicial del EAR con los ojos abiertos y de la postura habitual de la cabeza, para fijar umbrales relativos a cada persona.", "Con un EAR propio de 0,31, los umbrales quedan en 0,20 y 0,26. Los ángulos llegan como desvío respecto de la postura medida.", "", ["<b>NeuroDrive_Vision/calibrador.py</b> · Calibrador.procesar() línea 342 · finalizar() línea 435", "<b>config/config.yaml</b> · ear_base línea 84", "<b>NeuroDrive_Core/pre_fsm.py</b> · detectores que usan esos umbrales"]], ["Ventana no confiable", "Intervalo en que las mediciones de los ojos no valen: el rostro no se ve o el conductor se frota los ojos.", "Los detectores de ojos no se alimentan, la máquina de estados no decide con ese cuadro y la calma hacia Normal no avanza. Evita parpadeos y microsueños falsos.", "", ["<b>NeuroDrive_Core/pre_fsm.py</b> · PreFSM._procesar_vision() línea 539", "<b>NeuroDrive_Core/fsm.py</b> · FSM._desde_normal() línea 446"]], ["Validación cruzada", "Tomar una decisión grave solo si dos fuentes independientes coinciden.", "Cabeceo más PERCLOS de 0,30 para subir desde Normal; cabeceo más BPM menor a 60 para pasar a Crítico.", "", ["<b>NeuroDrive_Core/fsm.py</b> · FSM._desde_normal() línea 446 · _desde_alerta_media() línea 521"]], ["Fatiga recurrente", "Acumulación de episodios severos en poco tiempo, que indica un cansancio que una respuesta correcta no resuelve.", "Con 3 o más episodios severos en 15 minutos, el hecho siguiente lleva directo a Alerta media. Una respuesta correcta suma un mensaje de voz y un aviso al supervisor.", "", ["<b>NeuroDrive_Core/fsm.py</b> · FSM._desde_normal() línea 446 · _procesar_ack() línea 361"]], ["Verificación de atención", "Prueba que exige vigilia real: contar pulsos y elegir entre cuatro opciones, en lugar de un reflejo como silenciar una alarma.", "La pulsera sortea K entre 1 y 4, vibra K veces y el conductor toca el pad K. Correcta en 5 s o menos: Pre-alerta. Lenta: baja un nivel. Incorrecta o sin respuesta: sube.", "t - t_{\\text{solicitud}} \\geq T_{\\text{ventana}} + 2{,}5\\ \\text{s}", ["<b>NeuroDrive_Firmware/components/motor_pads/motor_pads.c</b> · desafio_iniciar() línea 138 · desafio_update() línea 175", "<b>NeuroDrive_Core/fsm.py</b> · _procesar_ack() línea 361 · _timeout_ack() línea 722"]], ["Modo degradado", "Funcionamiento con una fuente de medición caída: se sigue vigilando con lo que queda, en lugar de detener el sistema.", "Visión callada 5 s o pulsera callada 10 s: se silencian los actuadores. Con la visión sola, un microsueño todavía dispara un aviso sonoro, sin verificación.", "", ["<b>NeuroDrive_Core/gestor_eventos.py</b> · _loop_monitor_salud() línea 534 · _emitir_fallo_sensor() línea 588"]]];
+let isel=0;
+function verInd(){
+ $('istack').innerHTML=IND.map((x,i)=>`<button data-i="${i}" class="${i===isel?'on':''}">${x[0]}</button>`).join('');
+ const x=IND[isel];
+ $('icard').innerHTML=`<h3 style="margin-top:0">${x[0]}</h3><dl><dt>Qué es</dt><dd>${x[1]}</dd><dt>En NeuroDrive</dt><dd>${x[2]}</dd>${x[3]?'<dt>Fórmula</dt><dd class="tex" id="itex"></dd>':''}</dl>`;
+ if(x[3]){try{katex.render(x[3],$('itex'),{displayMode:true,throwOnError:false})}catch(e){$('itex').textContent=x[3]}}
+}
+$('istack').onclick=e=>{const b=e.target.closest('[data-i]');if(b){isel=+b.dataset.i;verInd()}};
+verInd();
+
+
+/* ================= BARRA DE ESTADO (celular) ================= */
+const COLST=['var(--ok)','var(--warn)','var(--rose)','var(--rose)','var(--red)','#9fb2cc'];
+let simVis=false;
+if('IntersectionObserver' in window){new IntersectionObserver(es=>{simVis=es[0].isIntersecting;$('mini').hidden=!simVis}).observe($('simulador'))}
+function updMini(){if(!simVis)return;$('miniSt').textContent=NOM[F.st];$('miniDot').style.background=COLST[F.st];
+ $('miniAck').textContent=F.ack?`· ${f(Math.max(0,F.ack.v+2.5-(F.t-F.ack.t)))} s`:'';
+ const r=$('watch').getBoundingClientRect(),ve=r.top<innerHeight-60&&r.bottom>0;$('miniGo').hidden=!F.ack||ve}
+$('miniGo').onclick=()=>$('watch').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+/* ================= BUCLE ================= */
+let prev=performance.now(),acc=0;
+function frame(now){
+ const dt=Math.min(0.1,(now-prev)/1000);prev=now;
+ let simdt=dt*speed;while(simdt>0){const s=Math.min(0.05,simdt);tick(s);simdt-=s}
+ meters();updMini();
+ qTick(dt,now/1000);qDraw();
+ cTick(dt*10);cDraw();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
