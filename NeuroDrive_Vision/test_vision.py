@@ -16,7 +16,8 @@ Ejecutar:
 
 Controles durante la ejecucion:
     q   -> salir
-    m   -> prender/apagar la ventana de malla (la negra futurista)
+    m   -> prender/apagar la ventana HUD
+    f   -> HUD en pantalla completa / ventana
     ESC -> (durante calibracion) saltear y usar valores por defecto
 
 Flujo:
@@ -27,8 +28,9 @@ Flujo:
 
 Ventanas:
   - "NeuroDrive Vision": video en vivo con todos los overlays + panel de metricas.
-  - "NeuroDrive - Malla": fondo negro con los landmarks (cara cyan, mano magenta).
-    Se prende/apaga con la tecla 'm'.
+  - "NeuroDrive - HUD": interfaz futurista (hud_vision.py): mascara facial con
+    malla al centro, barras de EAR/MAR a la izquierda y barras de postura
+    relativas a la postura neutra a la derecha. Se prende/apaga con 'm'.
 """
 
 from __future__ import annotations
@@ -57,6 +59,7 @@ from NeuroDrive_Vision.analizador_boca import AnalizadorBoca
 from NeuroDrive_Vision.detector_frote_ojos import DetectorFroteOjos
 from NeuroDrive_Vision.calibrador import Calibrador, ResultadoCalibracion
 from NeuroDrive_Vision.publicador_mq import PublicadorMQ
+from NeuroDrive_Vision.hud_vision import HudVision
 
 
 # Configuracion de logging
@@ -73,31 +76,15 @@ _log = logging.getLogger("NeuroDrive.TestVision")
 
 RUTA_CALIBRACION = "calibracion.json"
 
+VENTANA_HUD = "NeuroDrive - HUD"
+
 # Colores BGR
 COLOR_VERDE = (0, 255, 0)
 COLOR_ROJO = (0, 0, 255)
 COLOR_AMARILLO = (0, 255, 255)
 COLOR_BLANCO = (255, 255, 255)
-COLOR_CYAN = (255, 255, 0)        # cara en la ventana de malla
-COLOR_MAGENTA = (255, 0, 255)    # mano en la ventana de malla
 COLOR_AZUL = (255, 0, 0)
 
-# Conexiones del esqueleto de la mano (pares de indices de los 21 landmarks
-# de MediaPipe Hands). Define que puntos se unen con lineas.
-CONEXIONES_MANO = [
-    # Pulgar
-    (0, 1), (1, 2), (2, 3), (3, 4),
-    # Indice
-    (0, 5), (5, 6), (6, 7), (7, 8),
-    # Medio
-    (5, 9), (9, 10), (10, 11), (11, 12),
-    # Anular
-    (9, 13), (13, 14), (14, 15), (15, 16),
-    # Meñique
-    (13, 17), (17, 18), (18, 19), (19, 20),
-    # Palma (base)
-    (0, 17),
-]
 
 
 # =============================================================================
@@ -144,10 +131,13 @@ class DetectorCabeceoVisual:
         self._evento_ya_contado = False
         self.cabeceos_contados = 0
         self.cabeceo_en_curso = False
+        # Fraccion [0, 1] del tiempo minimo ya cumplido (para el HUD)
+        self.progreso = 0.0
 
     def actualizar(self, datos_cabeza, ts: float) -> None:
         """Procesa la pose de cabeza de un frame."""
         self.cabeceo_en_curso = False
+        self.progreso = 0.0
 
         if datos_cabeza is None or not datos_cabeza.valido:
             # Sin pose valida: reseteamos el conteo en curso
@@ -163,6 +153,7 @@ class DetectorCabeceoVisual:
                 self._ts_inicio_inclinacion = ts
                 self._evento_ya_contado = False
             duracion = ts - self._ts_inicio_inclinacion
+            self.progreso = min(1.0, duracion / self.DURACION_MIN_S)
             if duracion >= self.DURACION_MIN_S:
                 self.cabeceo_en_curso = True
                 if not self._evento_ya_contado:
@@ -171,50 +162,6 @@ class DetectorCabeceoVisual:
         else:
             self._ts_inicio_inclinacion = None
             self._evento_ya_contado = False
-
-
-# =============================================================================
-# Ventana de malla futurista
-# =============================================================================
-
-def dibujar_ventana_malla(
-    ancho: int,
-    alto: int,
-    datos_rostro,
-    datos_frote,
-) -> np.ndarray:
-    """
-    Construye la ventana negra futurista:
-      - Fondo negro puro.
-      - Rostro: 468 puntos cyan.
-      - Manos: 21 puntos magenta + esqueleto (lineas entre articulaciones).
-    """
-    lienzo = np.zeros((alto, ancho, 3), dtype=np.uint8)
-
-    # ----- Rostro: solo puntos cyan -----
-    if datos_rostro.rostro_presente and datos_rostro.puntos_pixeles is not None:
-        for (x, y) in datos_rostro.puntos_pixeles:
-            cv2.circle(lienzo, (int(x), int(y)), 1, COLOR_CYAN, -1)
-
-    # ----- Manos: puntos + esqueleto magenta -----
-    if datos_frote is not None and datos_frote.landmarks_manos:
-        for mano in datos_frote.landmarks_manos:
-            if len(mano) < 21:
-                continue
-            # Lineas del esqueleto (articulaciones)
-            for (i, j) in CONEXIONES_MANO:
-                p1 = (int(mano[i][0]), int(mano[i][1]))
-                p2 = (int(mano[j][0]), int(mano[j][1]))
-                cv2.line(lienzo, p1, p2, COLOR_MAGENTA, 1)
-            # Puntos de las articulaciones
-            for (x, y) in mano:
-                cv2.circle(lienzo, (int(x), int(y)), 3, COLOR_MAGENTA, -1)
-
-    # Titulo discreto
-    cv2.putText(lienzo, "NeuroDrive - Malla", (10, alto - 15),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (80, 80, 80), 1)
-
-    return lienzo
 
 
 # =============================================================================
@@ -497,7 +444,7 @@ def main(argv=None) -> int:
     eventos_frote = 0
     tiempos_frame = []
 
-    mostrar_malla = True  # la ventana negra arranca prendida
+    mostrar_hud = True  # la ventana HUD arranca prendida
 
     # -------------------------------------------------------------
     # 2) Iniciar modulos
@@ -600,11 +547,28 @@ def main(argv=None) -> int:
     # Core). Usa el mismo pitch neutro que el publicador.
     detector_cabeceo = DetectorCabeceoVisual(pitch_neutro=pitch_n)
 
+    # HUD: usa los mismos neutros y umbrales que el resto del sistema.
+    # Si fallara al construirse, la vision sigue sin el (solo es visual).
+    hud = None
+    try:
+        hud = HudVision(
+            pitch_neutro=pitch_n, yaw_neutro=yaw_n, roll_neutro=roll_n,
+            umbral_pitch=DetectorCabeceoVisual.UMBRAL_RELATIVO_GRADOS,
+            umbral_yaw=getattr(config.cabeza, "umbral_yaw_max_grados", 35.0),
+            ear_base=getattr(config.ojos, "ear_base", 0.0) or 0.30,
+            umbral_ear_cierre=analizador_ojos.umbral_cierre,
+            umbral_ear_apertura=analizador_ojos.umbral_apertura,
+            umbral_mar=analizador_boca.umbral_apertura,
+        )
+    except Exception as e:
+        print(f"AVISO: no se pudo crear el HUD ({e}). Se sigue sin el.")
+    pantalla_completa = False
+
     # -------------------------------------------------------------
     # 4) Loop principal
     # -------------------------------------------------------------
     print("\n=== OPERACION NORMAL ===")
-    print("Controles: 'q' salir | 'm' prender/apagar ventana de malla\n")
+    print("Controles: 'q' salir | 'm' prender/apagar HUD | 'f' HUD pantalla completa\n")
 
     ts_inicio = time.monotonic()
     ts_ultimo_fps = ts_inicio
@@ -723,13 +687,18 @@ def main(argv=None) -> int:
 
             cv2.imshow("NeuroDrive Vision", viz)
 
-            # --- Visualizacion ventana de malla ---
-            if mostrar_malla and datos_rostro is not None:
-                alto, ancho = frame.shape[:2]
-                malla = dibujar_ventana_malla(
-                    ancho, alto, datos_rostro, datos_frote,
+            # --- Visualizacion ventana HUD ---
+            if mostrar_hud and hud is not None:
+                lienzo_hud = hud.render(
+                    datos_rostro, datos_cabeza, datos_ojos, datos_boca,
+                    datos_frote,
+                    fps=fps_actual,
+                    cabeceo_en_curso=detector_cabeceo.cabeceo_en_curso,
+                    cabeceos_contados=detector_cabeceo.cabeceos_contados,
+                    progreso_cabeceo=detector_cabeceo.progreso,
+                    stats_mq=publicador.obtener_estadisticas(),
                 )
-                cv2.imshow("NeuroDrive - Malla", malla)
+                _mostrar_hud(lienzo_hud, pantalla_completa)
 
             # --- Tiempo de frame ---
             tiempos_frame.append((time.monotonic() - t_frame_0) * 1000.0)
@@ -740,10 +709,13 @@ def main(argv=None) -> int:
                 print("\nSalida solicitada por el usuario.")
                 break
             elif tecla == ord("m"):
-                mostrar_malla = not mostrar_malla
-                if not mostrar_malla:
-                    cv2.destroyWindow("NeuroDrive - Malla")
-                print(f"Ventana de malla: {'ON' if mostrar_malla else 'OFF'}")
+                mostrar_hud = not mostrar_hud
+                if not mostrar_hud:
+                    _cerrar_ventana(VENTANA_HUD)
+                print(f"Ventana HUD: {'ON' if mostrar_hud else 'OFF'}")
+            elif tecla == ord("f") and mostrar_hud:
+                pantalla_completa = not pantalla_completa
+                _pantalla_completa(VENTANA_HUD, pantalla_completa)
 
             # --- Limite de duracion (modo test) ---
             if args.duracion_max > 0 and (ahora - ts_inicio) >= args.duracion_max:
@@ -834,6 +806,37 @@ def main(argv=None) -> int:
 
     print("RESULTADO: OK - integracion validada")
     return 0
+
+
+def _mostrar_hud(lienzo, pantalla_completa: bool) -> None:
+    """Muestra el HUD en una ventana redimensionable (se crea si no existe)."""
+    try:
+        visible = cv2.getWindowProperty(VENTANA_HUD, cv2.WND_PROP_VISIBLE) >= 1
+    except cv2.error:
+        visible = False
+    if not visible:
+        cv2.namedWindow(VENTANA_HUD, cv2.WINDOW_NORMAL)
+        alto, ancho = lienzo.shape[:2]
+        cv2.resizeWindow(VENTANA_HUD, ancho, alto)
+        _pantalla_completa(VENTANA_HUD, pantalla_completa)
+    cv2.imshow(VENTANA_HUD, lienzo)
+
+
+def _pantalla_completa(nombre: str, activar: bool) -> None:
+    try:
+        cv2.setWindowProperty(
+            nombre, cv2.WND_PROP_FULLSCREEN,
+            cv2.WINDOW_FULLSCREEN if activar else cv2.WINDOW_NORMAL,
+        )
+    except cv2.error as e:
+        _log.warning("No se pudo cambiar a pantalla completa: %s", e)
+
+
+def _cerrar_ventana(nombre: str) -> None:
+    try:
+        cv2.destroyWindow(nombre)
+    except cv2.error:
+        pass
 
 
 def _cerrar_todo(cap, detector_rostro, detector_frote, publicador) -> None:
