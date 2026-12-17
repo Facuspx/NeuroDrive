@@ -10,6 +10,7 @@ Modulos:
   - detector_frote_ojos: MediaPipe Hands (Etapa 4.6)
   - calibrador: calibracion personalizada de 60 seg (Etapa 4.7)
   - publicador_mq: envio de Envelopes al Core via POSIX MQ (Etapa 4.8)
+  - hud_vision: interfaz HUD de la ventana de vision (solo visual)
 """
 
 from NeuroDrive_Vision.captura_video import CapturaVideo, ErrorCaptura
@@ -47,6 +48,7 @@ from NeuroDrive_Vision.calibrador import (
     ResultadoCalibracion,
     ErrorCalibrador,
 )
+from NeuroDrive_Vision.hud_vision import HudVision
 from NeuroDrive_Vision.publicador_mq import (
     PublicadorMQ,
     ErrorPublicadorMQ,
@@ -79,4 +81,5 @@ __all__ = [
     "ErrorCalibrador",
     "PublicadorMQ",
     "ErrorPublicadorMQ",
+    "HudVision",
 ]
