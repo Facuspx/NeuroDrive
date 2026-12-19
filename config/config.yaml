@@ -69,6 +69,45 @@ vision:
   # que 5 s equivalen a unos 75 mensajes ausentes.
   timeout_silencio_seg: 5
 
+  # --- Parámetros de la cámara (rpicam-vid) ---
+  # Calidad del JPEG de cada cuadro (1 a 100). rpicam-vid usa 50 si no se
+  # indica; con poca luz la ganancia sube, aparece ruido y la compresión a 50
+  # forma bloques que borran el borde del párpado. 90 cuesta solo ancho de
+  # banda en el pipe, que sobra.
+  captura_calidad_mjpeg: 90
+
+  # Tuning file de libcamera. Vacío = el que elige rpicam-vid (el del IMX219
+  # con filtro IR). Para la cámara NoIR conviene "imx219_noir": un nombre sin
+  # carpeta se busca en /usr/share/libcamera/ipa/rpi/pisp/ (Pi 5) y vc4/.
+  # Si no se encuentra se avisa y se sigue con el de fábrica.
+  captura_tuning_file: ""
+
+  # Balance de blancos: auto, incandescent, tungsten, fluorescent, indoor,
+  # daylight, cloudy o custom. Con custom se usan ganancias fijas "rojo,azul":
+  # subir el primer valor AUMENTA el rojo y subir el segundo AUMENTA el azul.
+  # Con el tuning file NoIR se recomienda "auto".
+  captura_awb: custom
+  captura_awb_ganancias: "1.8,1.8"
+
+  # Compensación de exposición en pasos EV (-10 a 10). +0.5 aclara la imagen.
+  captura_ev: 0.0
+
+  # Zona que mide la exposición: centre, spot, average o custom. spot mide
+  # solo el centro y evita que faros o ventanillas oscurezcan la cara.
+  captura_metering: centre
+
+  # --- Realce de contraste antes de MediaPipe (CLAHE sobre la luminancia) ---
+  # apagado: el cuadro llega tal cual. siempre: se realza cada cuadro.
+  # auto: se realza solo cuando el brillo medio baja de clahe_umbral_brillo
+  # (con histéresis de 10 niveles para no alternar en el borde).
+  # Solo afecta lo que analiza MediaPipe, no lo que se ve en pantalla.
+  clahe_modo: apagado
+  clahe_umbral_brillo: 70
+  # Límite de contraste: más alto realza más pero amplifica el ruido.
+  clahe_limite: 2.0
+  # Tamaño de la grilla de CLAHE (celdas por lado).
+  clahe_grilla: 8
+
 
 # -----------------------------------------------------------------------------
 # Análisis de ojos (EAR, parpadeos, microsueños)

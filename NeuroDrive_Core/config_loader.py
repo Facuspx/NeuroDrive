@@ -97,6 +97,15 @@ class ConfigFSMSeccion:
             )
 
 
+# Valores que acepta rpicam-vid (rpicam-apps, opciones --awb y --metering).
+AWB_VALIDOS = frozenset({
+    "auto", "incandescent", "tungsten", "fluorescent", "indoor",
+    "daylight", "cloudy", "custom",
+})
+METERING_VALIDOS = frozenset({"centre", "spot", "average", "custom"})
+CLAHE_MODOS = ("apagado", "siempre", "auto")
+
+
 @dataclass
 class ConfigVisionSeccion:
     """Seccion [vision] del config.yaml."""
@@ -111,7 +120,32 @@ class ConfigVisionSeccion:
     # servicio. Publica ~15 mensajes por segundo, haya rostro o no.
     timeout_silencio_seg: float = 5.0
 
+    # ---- Parametros de rpicam-vid (los usa CapturaVideo) ----
+    # Calidad del JPEG de cada cuadro (rpicam-vid --quality, 1 a 100).
+    captura_calidad_mjpeg: int = 90
+    # Tuning file de libcamera. "" = el que elige rpicam-vid. Un nombre sin
+    # carpeta (p. ej. "imx219_noir") se busca en las carpetas de libcamera.
+    captura_tuning_file: str = ""
+    # Modo de balance de blancos de rpicam-vid. Con "custom" se usan las
+    # ganancias fijas de captura_awb_ganancias ("rojo,azul").
+    captura_awb: str = "custom"
+    captura_awb_ganancias: str = "1.8,1.8"
+    # Compensacion de exposicion en pasos EV (rpicam-vid --ev).
+    captura_ev: float = 0.0
+    # Medicion de exposicion (rpicam-vid --metering).
+    captura_metering: str = "centre"
+
+    # ---- Realce de contraste antes de MediaPipe (RealceNocturno) ----
+    # "apagado", "siempre" o "auto" (solo cuando el cuadro esta oscuro).
+    clahe_modo: str = "apagado"
+    # Brillo medio (0-255) por debajo del cual "auto" activa el realce.
+    clahe_umbral_brillo: float = 70.0
+    clahe_limite: float = 2.0
+    clahe_grilla: int = 8
+
     def __post_init__(self) -> None:
+        self._validar_captura()
+        self._validar_clahe()
         if not (1 <= self.fps_deseado <= 60):
             raise ConfigError(f"fps_deseado fuera de [1,60]: {self.fps_deseado}")
         if self.resolucion_ancho < 160 or self.resolucion_alto < 120:
@@ -136,6 +170,60 @@ class ConfigVisionSeccion:
             raise ConfigError(
                 f"timeout_silencio_seg debe ser > 0: {self.timeout_silencio_seg}"
             )
+
+    def _validar_captura(self) -> None:
+        if not (1 <= int(self.captura_calidad_mjpeg) <= 100):
+            raise ConfigError(
+                f"captura_calidad_mjpeg fuera de [1,100]: {self.captura_calidad_mjpeg}"
+            )
+        self.captura_calidad_mjpeg = int(self.captura_calidad_mjpeg)
+        self.captura_tuning_file = str(self.captura_tuning_file or "").strip()
+        self.captura_awb = str(self.captura_awb).strip().lower()
+        if self.captura_awb not in AWB_VALIDOS:
+            raise ConfigError(
+                f"captura_awb '{self.captura_awb}' invalido, opciones: "
+                f"{', '.join(sorted(AWB_VALIDOS))}"
+            )
+        self.captura_awb_ganancias = str(self.captura_awb_ganancias).replace(" ", "")
+        if self.captura_awb == "custom":
+            partes = self.captura_awb_ganancias.split(",")
+            try:
+                valores = [float(p) for p in partes]
+            except ValueError:
+                valores = []
+            if len(valores) != 2 or not all(0.0 < v <= 8.0 for v in valores):
+                raise ConfigError(
+                    "captura_awb_ganancias debe ser 'rojo,azul' con valores en "
+                    f"(0, 8]: '{self.captura_awb_ganancias}'"
+                )
+        if not (-10.0 <= float(self.captura_ev) <= 10.0):
+            raise ConfigError(f"captura_ev fuera de [-10,10]: {self.captura_ev}")
+        self.captura_ev = float(self.captura_ev)
+        self.captura_metering = str(self.captura_metering).strip().lower()
+        if self.captura_metering not in METERING_VALIDOS:
+            raise ConfigError(
+                f"captura_metering '{self.captura_metering}' invalido, opciones: "
+                f"{', '.join(sorted(METERING_VALIDOS))}"
+            )
+
+    def _validar_clahe(self) -> None:
+        self.clahe_modo = str(self.clahe_modo).strip().lower()
+        if self.clahe_modo not in CLAHE_MODOS:
+            raise ConfigError(
+                f"clahe_modo '{self.clahe_modo}' invalido, opciones: "
+                f"{', '.join(CLAHE_MODOS)}"
+            )
+        if not (0.0 < float(self.clahe_umbral_brillo) < 255.0):
+            raise ConfigError(
+                f"clahe_umbral_brillo fuera de (0,255): {self.clahe_umbral_brillo}"
+            )
+        if not (0.0 < float(self.clahe_limite) <= 40.0):
+            raise ConfigError(f"clahe_limite fuera de (0,40]: {self.clahe_limite}")
+        if not (1 <= int(self.clahe_grilla) <= 32):
+            raise ConfigError(f"clahe_grilla fuera de [1,32]: {self.clahe_grilla}")
+        self.clahe_umbral_brillo = float(self.clahe_umbral_brillo)
+        self.clahe_limite = float(self.clahe_limite)
+        self.clahe_grilla = int(self.clahe_grilla)
 
 
 @dataclass
