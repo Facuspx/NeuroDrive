@@ -214,6 +214,7 @@ python -m NeuroDrive_Wearable.test_wearable
 
 # Visión
 python -m NeuroDrive_Vision.tests.test_captura_video
+python -m NeuroDrive_Vision.tests.test_realce_nocturno
 python -m NeuroDrive_Vision.tests.test_detector_rostro
 python -m NeuroDrive_Vision.tests.test_analizador_ojos
 python -m NeuroDrive_Vision.tests.test_analizador_boca
@@ -293,6 +294,7 @@ firmware o la cámara de manera aislada. No se ejecutan junto con `main.py`.
 | `herramientas/recibir_telemetria.py` | Muestra la telemetría que llega y comprueba su formato |
 | `herramientas/probar_apagado_limpio.py [IP]` | Envía el aviso de apagado ordenado (tipo 99) |
 | `herramientas/diagnostico_camara.py` | Captura 10 s directo de la cámara y mide la tasa de cuadros |
+| `herramientas/comparar_captura_noche.py` | Prueba combinaciones de parámetros de cámara y realce, y compara brillo, ruido y % de rostro detectado (para la noche) |
 | `python -m integracion.correr_core_prefsm` | Muestra los hechos que el núcleo detecta, sin máquina de estados ni actuadores |
 
 ## Red

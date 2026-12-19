@@ -16,6 +16,8 @@ Decisiones tomadas (ver chat de planificacion para detalle):
   - static_image_mode=False: tracking entre frames (mas rapido).
   - min_detection_confidence=0.5, min_tracking_confidence=0.5:
     defaults conservadores para iluminacion variable de cabina.
+  - Realce nocturno opcional (RealceNocturno, CLAHE sobre la luminancia)
+    antes de MediaPipe. Se configura en config.yaml (vision.clahe_*).
 
 API:
     detector = DetectorRostro(config)
@@ -48,6 +50,8 @@ os.environ.setdefault("GLOG_minloglevel", "2")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
 
 import mediapipe as mp
+
+from NeuroDrive_Vision.realce_nocturno import RealceNocturno
 
 # Importacion del Config. Como aun no tengo el config_loader integrado
 # en el sandbox, lo dejo como import opcional. En la Pi viene del Core.
@@ -132,6 +136,7 @@ class DetectorRostro:
         min_tracking: float = 0.5,
         max_rostros: int = 1,
         refine_landmarks: bool = False,
+        realce: Optional[RealceNocturno] = None,
     ) -> None:
         """
         Parametros
@@ -146,12 +151,18 @@ class DetectorRostro:
             Cuantos rostros detectar. Default 1 (solo el conductor).
         refine_landmarks : bool
             False = 468 landmarks. True = 478 (incluye iris). Default False.
+        realce : RealceNocturno | None
+            Realce de contraste antes de MediaPipe. Si es None y hay config,
+            se construye con config.vision.clahe_*; sin config no se realza.
         """
         self.config = config
         self.min_deteccion = float(min_deteccion)
         self.min_tracking = float(min_tracking)
         self.max_rostros = int(max_rostros)
         self.refine_landmarks = bool(refine_landmarks)
+        if realce is None and config is not None:
+            realce = RealceNocturno.desde_config(config)
+        self.realce: Optional[RealceNocturno] = realce
 
         # Validacion de parametros
         if not (0.0 < self.min_deteccion <= 1.0):
@@ -285,8 +296,12 @@ class DetectorRostro:
         t0 = time.monotonic()
         alto, ancho = frame_bgr.shape[:2]
 
-        # MediaPipe pide RGB
-        frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        # MediaPipe pide RGB. Si hay realce nocturno, la misma llamada
+        # convierte y realza (solo la copia que analiza MediaPipe).
+        if self.realce is not None:
+            frame_rgb = self.realce.preparar_rgb(frame_bgr)
+        else:
+            frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
 
         # Optimizacion documentada por Google: marcar el array como no escribible
         # permite que MediaPipe lo pase por referencia en vez de copiarlo.

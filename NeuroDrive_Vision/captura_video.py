@@ -21,6 +21,10 @@ Estrategia de captura:
       ancho y el analisis usa 640, hasta un zoom de 2,56 la ventana recortada
       sigue teniendo mas pixeles que el cuadro final: el rostro gana detalle
       real y no se interpola nada.
+    - Parametros de imagen desde config.yaml (seccion vision, claves
+      captura_*): calidad del JPEG, tuning file, balance de blancos, EV y
+      medicion de exposicion. Con poca luz la calidad del JPEG y el balance
+      de blancos pesan mucho en la deteccion del rostro (ver config.yaml).
 
 Pipeline:
     rpicam-vid --codec mjpeg -o - | [stdout] -> cv2.imdecode -> recorte -> resize
@@ -43,6 +47,7 @@ Tambien soporta context manager:
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import time
 from typing import Optional, Tuple
@@ -100,13 +105,18 @@ class CapturaVideo:
     HFLIP = True
     VFLIP = False
 
-    # Balance de blancos para el sensor NoIR (sin filtro infrarrojo).
-    # El NoIR deja pasar el infrarrojo, lo que tine la imagen de rosa/magenta.
-    # El AWB automatico de rpicam-vid no compensa esto bien. Fijamos las
-    # ganancias de color manualmente (rojo, azul) para neutralizar el tinte.
-    # Valores tipicos para NoIR bajo luz interior; si el tinte persiste se
-    # ajustan: subir la primera reduce el rojo, subir la segunda reduce el azul.
-    AWB_GAINS = "1.8,1.8"
+    # Balance de blancos, calidad del JPEG, tuning file, EV y medicion de
+    # exposicion se leen de config.yaml (vision.captura_*). Ver alli el
+    # criterio de cada valor.
+
+    # Carpetas donde libcamera instala los tuning files (Pi 5 usa pisp, las
+    # Pi anteriores vc4). Un captura_tuning_file sin carpeta se busca aca.
+    DIRS_TUNING = (
+        "/usr/share/libcamera/ipa/rpi/pisp",
+        "/usr/share/libcamera/ipa/rpi/vc4",
+        "/usr/local/share/libcamera/ipa/rpi/pisp",
+        "/usr/local/share/libcamera/ipa/rpi/vc4",
+    )
 
     # Tamano de lectura del pipe (64KB por chunk)
     CHUNK_SIZE = 65536
@@ -120,6 +130,20 @@ class CapturaVideo:
         self.ancho_objetivo = config.vision.resolucion_ancho
         self.alto_objetivo = config.vision.resolucion_alto
         self.fps = config.vision.fps_deseado
+
+        # Parametros de imagen de rpicam-vid (ya validados por el config).
+        v = config.vision
+        self.calidad_mjpeg = int(v.captura_calidad_mjpeg)
+        self.awb = v.captura_awb
+        self.awb_ganancias = v.captura_awb_ganancias
+        self.ev = float(v.captura_ev)
+        self.metering = v.captura_metering
+        # Un tuning file que no existe haria morir a rpicam-vid y la captura
+        # caeria a flags basicos: se resuelve aca y, si falta, se avisa y se
+        # sigue con el de fabrica.
+        self.tuning_file = self._resolver_tuning_file(v.captura_tuning_file)
+        # True si rpicam-vid tuvo que arrancar sin los flags avanzados.
+        self.modo_basico = False
 
         # Zoom digital: se valida una vez. Un valor invalido no impide
         # capturar: se informa y se sigue sin zoom.
@@ -179,6 +203,34 @@ class CapturaVideo:
     # CICLO DE VIDA
     # ==================================================================
 
+    @classmethod
+    def _resolver_tuning_file(cls, valor: str) -> Optional[str]:
+        """
+        Devuelve la ruta del tuning file a pasar a rpicam-vid, o None.
+
+        - ""                      -> None (rpicam-vid elige el suyo).
+        - ruta con carpeta        -> se usa si existe.
+        - nombre sin carpeta      -> se busca en DIRS_TUNING, con o sin .json.
+        Si no se encuentra se registra un warning y se devuelve None.
+        """
+        valor = (valor or "").strip()
+        if not valor:
+            return None
+        candidatos = []
+        if os.sep in valor or "/" in valor:
+            candidatos.append(os.path.expanduser(valor))
+        else:
+            nombre = valor if valor.endswith(".json") else valor + ".json"
+            candidatos.extend(os.path.join(d, nombre) for d in cls.DIRS_TUNING)
+        for ruta in candidatos:
+            if os.path.isfile(ruta):
+                return ruta
+        _log.warning(
+            "Tuning file '%s' no encontrado (buscado en: %s). Se usa el de "
+            "fabrica de rpicam-vid.", valor, ", ".join(candidatos),
+        )
+        return None
+
     def _construir_comando(self, con_flags_avanzados: bool) -> list:
         """
         Construye el comando rpicam-vid.
@@ -186,10 +238,11 @@ class CapturaVideo:
         Parametros
         ----------
         con_flags_avanzados : bool
-            Si True, incluye --mode y los flags de balance de blancos.
+            Si True, incluye --mode, el tuning file y el balance de blancos.
             Si False, usa solo los flags basicos (compatibilidad con
             versiones viejas de rpicam-vid que no soportan --mode o
-            --awb custom).
+            --awb custom). Calidad, EV y medicion estan en los dos: existen
+            desde las primeras libcamera-apps.
         """
         cmd = [
             "rpicam-vid",
@@ -198,17 +251,26 @@ class CapturaVideo:
             "--height", str(self.CAPTURA_ALTO),
             "--framerate", str(self.fps),
             "--codec", "mjpeg",                          # MJPEG confiable
+            "--quality", str(self.calidad_mjpeg),        # calidad del JPEG
             "--nopreview",                               # sin ventana de preview
         ]
+        if self.ev != 0.0:
+            cmd += ["--ev", f"{self.ev:g}"]
+        if self.metering != "centre":                    # centre = default
+            cmd += ["--metering", self.metering]
 
         if con_flags_avanzados:
             # --mode fuerza el modo de sensor exacto: garantiza que SIEMPRE
             # use el modo de sensor completo 1640x1232 y nunca caiga al
             # modo 640x480 (que recorta el campo). Formato: ancho:alto.
             cmd[2:2] = ["--mode", f"{self.CAPTURA_ANCHO}:{self.CAPTURA_ALTO}"]
-            # Balance de blancos manual para neutralizar el tinte rosa del
-            # sensor NoIR (sin filtro infrarrojo).
-            cmd += ["--awb", "custom", "--awbgains", self.AWB_GAINS]
+            if self.tuning_file:
+                cmd += ["--tuning-file", self.tuning_file]
+            # Balance de blancos. --awbgains desactiva el AWB automatico de
+            # rpicam-vid aunque se pida otro modo, por eso solo va con custom.
+            cmd += ["--awb", self.awb]
+            if self.awb == "custom":
+                cmd += ["--awbgains", self.awb_ganancias]
 
         # Flip de imagen (espejado). hflip corrige el efecto espejo.
         if self.HFLIP:
@@ -315,12 +377,18 @@ class CapturaVideo:
         cmd_avanzado = self._construir_comando(con_flags_avanzados=True)
         _log.info("Lanzando captura (flags avanzados): %s", " ".join(cmd_avanzado))
 
+        self.modo_basico = False
         if not self._intentar_arrancar(cmd_avanzado):
+            self.modo_basico = True
             # Intento 2: flags basicos (compatibilidad con rpicam-vid viejo)
-            _log.warning(
-                "rpicam-vid fallo con flags avanzados (--mode/--awb). "
-                "Reintentando con flags basicos. El tinte rosa del NoIR "
-                "podria no corregirse en esta version de rpicam-vid."
+            # Se registra como error: sin estos flags la imagen cambia (modo de
+            # sensor, tuning file, balance de blancos) y de noche puede bajar
+            # la tasa de deteccion sin otro sintoma visible.
+            _log.error(
+                "rpicam-vid fallo con flags avanzados. Se arranca SIN --mode, "
+                "--tuning-file ni --awb %s: la imagen puede cambiar de campo, "
+                "color y exposicion. Probar el comando del log a mano para ver "
+                "el error de rpicam-vid.", self.awb,
             )
             cmd_basico = self._construir_comando(con_flags_avanzados=False)
             _log.info("Lanzando captura (flags basicos): %s", " ".join(cmd_basico))
@@ -341,10 +409,13 @@ class CapturaVideo:
         self._ventana_zoom = None      # se recalcula con el primer cuadro
 
         _log.info(
-            "Captura iniciada: %dx%d (nativo) -> %dx%d (objetivo) @ %d FPS, zoom %.2f",
+            "Captura iniciada: %dx%d (nativo) -> %dx%d (objetivo) @ %d FPS, zoom %.2f, "
+            "calidad %d, awb %s, ev %g, metering %s, tuning %s%s",
             self.CAPTURA_ANCHO, self.CAPTURA_ALTO,
             self.ancho_objetivo, self.alto_objetivo,
-            self.fps, self.zoom,
+            self.fps, self.zoom, self.calidad_mjpeg, self.awb, self.ev,
+            self.metering, self.tuning_file or "de fabrica",
+            " (MODO BASICO)" if self.modo_basico else "",
         )
 
     def detener(self) -> None:

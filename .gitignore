@@ -46,3 +46,6 @@ NeuroDrive_Firmware/managed_components/
 NeuroDrive_Firmware/dependencies.lock
 Neuro_voz/voces/
 Neuro_voz/cache/
+
+# Cuadros y resumen de herramientas/comparar_captura_noche.py
+capturas_noche/

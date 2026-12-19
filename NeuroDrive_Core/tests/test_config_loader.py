@@ -38,6 +38,7 @@ from NeuroDrive_Core.config_loader import (
     ConfigOjosSeccion,
     ConfigWearableSeccion,
     ConfigIPCSeccion,
+    ConfigVisionSeccion,
 )
 
 
@@ -255,6 +256,44 @@ def _():
         lambda: ConfigIPCSeccion(modo="posix_mq", cola_vision="vision"),
         "cola sin / inicial deberia fallar",
     )
+
+
+@_test("ConfigVisionSeccion: defaults de captura y realce")
+def _():
+    v = ConfigVisionSeccion()
+    assert v.captura_calidad_mjpeg == 90
+    assert v.captura_awb == "custom" and v.captura_awb_ganancias == "1.8,1.8"
+    assert v.captura_metering == "centre" and v.captura_ev == 0.0
+    assert v.clahe_modo == "apagado"
+
+
+@_test("ConfigVisionSeccion normaliza mayusculas y espacios")
+def _():
+    v = ConfigVisionSeccion(captura_awb=" Auto ", captura_metering="SPOT",
+                            clahe_modo="Auto", captura_awb_ganancias="1.5, 2")
+    assert v.captura_awb == "auto" and v.captura_metering == "spot"
+    assert v.clahe_modo == "auto" and v.captura_awb_ganancias == "1.5,2"
+
+
+@_test("ConfigVisionSeccion rechaza parametros de captura invalidos")
+def _():
+    casos = [
+        dict(captura_calidad_mjpeg=0), dict(captura_calidad_mjpeg=101),
+        dict(captura_awb="sol"), dict(captura_metering="matrix"),
+        dict(captura_ev=11), dict(captura_awb_ganancias="1.8"),
+        dict(captura_awb_ganancias="a,b"), dict(captura_awb_ganancias="0,1"),
+        dict(captura_awb_ganancias="9,1"),
+        dict(clahe_modo="noche"), dict(clahe_umbral_brillo=0),
+        dict(clahe_limite=0), dict(clahe_grilla=0), dict(clahe_grilla=33),
+    ]
+    for kw in casos:
+        _debe_fallar(lambda kw=kw: ConfigVisionSeccion(**kw), f"{kw} deberia fallar")
+
+
+@_test("Ganancias AWB no se validan si el modo no es custom")
+def _():
+    v = ConfigVisionSeccion(captura_awb="auto", captura_awb_ganancias="x")
+    assert v.captura_awb == "auto"
 
 
 # =============================================================================

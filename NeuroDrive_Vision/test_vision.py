@@ -53,6 +53,7 @@ from NeuroDrive_Core.config_loader import cargar_config, limpiar_cache
 from NeuroDrive_Vision.captura_video import CapturaVideo
 from NeuroDrive_Vision.captura_archivo import CapturaArchivo
 from NeuroDrive_Vision.detector_rostro import DetectorRostro
+from NeuroDrive_Vision.realce_nocturno import RealceNocturno
 from NeuroDrive_Vision.analizador_cabeza import AnalizadorCabeza
 from NeuroDrive_Vision.analizador_ojos import AnalizadorOjos
 from NeuroDrive_Vision.analizador_boca import AnalizadorBoca
@@ -411,6 +412,7 @@ def main(argv=None) -> int:
     detector_rostro = DetectorRostro(
         min_deteccion=config.vision.confianza_minima_deteccion,
         min_tracking=config.vision.confianza_minima_seguimiento,
+        realce=RealceNocturno.desde_config(config),
     )
     analizador_cabeza = AnalizadorCabeza()
     analizador_ojos = AnalizadorOjos()
