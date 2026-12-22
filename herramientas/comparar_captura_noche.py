@@ -30,7 +30,7 @@ USO:
     cd ~/NeuroDrive
     python3 herramientas/comparar_captura_noche.py
     python3 herramientas/comparar_captura_noche.py --segundos 8 --salida capturas_noche
-    python3 herramientas/comparar_captura_noche.py --presets actual q90_noir
+    python3 herramientas/comparar_captura_noche.py --presets q90 q90_noir
 
 Como leer el resultado: la mejor combinacion es la que tiene mas % de rostro
 con el menor ruido. Si "con realce" supera claramente a "sin realce", poner
@@ -79,10 +79,12 @@ PRESETS: Dict[str, Dict[str, object]] = {
     "q90_noir": dict(captura_calidad_mjpeg=90, captura_tuning_file="imx219_noir",
                      captura_awb="auto", captura_ev=0.0,
                      captura_metering="centre"),
-    "q90_noir_spot_ev": dict(captura_calidad_mjpeg=90,
-                             captura_tuning_file="imx219_noir",
-                             captura_awb="auto", captura_ev=0.5,
-                             captura_metering="spot"),
+    # Sin spot: con anteojos, el reflejo de los LEDs IR cae en el centro y la
+    # medicion spot oscurece toda la imagen (medido el 22/12/2026).
+    "q90_noir_ev": dict(captura_calidad_mjpeg=90,
+                        captura_tuning_file="imx219_noir",
+                        captura_awb="auto", captura_ev=0.5,
+                        captura_metering="centre"),
 }
 
 # Segundos que se descartan al arrancar: el control automatico de exposicion

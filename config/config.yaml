@@ -93,7 +93,8 @@ vision:
   captura_ev: 0.0
 
   # Zona que mide la exposición: centre, spot, average o custom. spot mide
-  # solo el centro y evita que faros o ventanillas oscurezcan la cara.
+  # solo el centro: con anteojos, el reflejo de los LEDs IR cae ahí y
+  # oscurece toda la imagen (probado de noche: 0 % de rostro). Usar centre.
   captura_metering: centre
 
   # --- Realce de contraste antes de MediaPipe (CLAHE sobre la luminancia) ---
@@ -101,7 +102,9 @@ vision:
   # auto: se realza solo cuando el brillo medio baja de clahe_umbral_brillo
   # (con histéresis de 10 niveles para no alternar en el borde).
   # Solo afecta lo que analiza MediaPipe, no lo que se ve en pantalla.
-  clahe_modo: apagado
+  # Medido de noche el 22/12/2026 (brillo 20-30): el realce subió el rostro
+  # detectado de 78 % a 94 % con la configuración anterior.
+  clahe_modo: auto
   clahe_umbral_brillo: 70
   # Límite de contraste: más alto realza más pero amplifica el ruido.
   clahe_limite: 2.0
