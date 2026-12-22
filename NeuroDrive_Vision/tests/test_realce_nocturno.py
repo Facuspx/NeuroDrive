@@ -192,7 +192,8 @@ def _valor(cmd: list, flag: str):
 @_test("El comando lleva calidad, awb, ev y metering del config")
 def _():
     cap = CapturaVideo(_config(captura_calidad_mjpeg=85, captura_ev=0.5,
-                               captura_metering="spot"))
+                               captura_metering="spot", captura_awb="custom",
+                               captura_awb_ganancias="1.8,1.8"))
     cmd = cap._construir_comando(con_flags_avanzados=True)
     assert _valor(cmd, "--quality") == "85"
     assert _valor(cmd, "--ev") == "0.5"

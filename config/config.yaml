@@ -80,13 +80,17 @@ vision:
   # con filtro IR). Para la cámara NoIR conviene "imx219_noir": un nombre sin
   # carpeta se busca en /usr/share/libcamera/ipa/rpi/pisp/ (Pi 5) y vc4/.
   # Si no se encuentra se avisa y se sigue con el de fábrica.
-  captura_tuning_file: ""
+  # Medido de noche el 22/12/2026 con LEDs IR: con imx219_noir + awb auto el
+  # rostro se detectó en el 100 % de los cuadros (brillo 81); con el tuning de
+  # fábrica + awb custom 1.8,1.8 la imagen sale magenta, la cara se quema y
+  # baja a 31-51 %.
+  captura_tuning_file: imx219_noir
 
   # Balance de blancos: auto, incandescent, tungsten, fluorescent, indoor,
   # daylight, cloudy o custom. Con custom se usan ganancias fijas "rojo,azul":
   # subir el primer valor AUMENTA el rojo y subir el segundo AUMENTA el azul.
   # Con el tuning file NoIR se recomienda "auto".
-  captura_awb: custom
+  captura_awb: auto
   captura_awb_ganancias: "1.8,1.8"
 
   # Compensación de exposición en pasos EV (-10 a 10). +0.5 aclara la imagen.
