@@ -263,7 +263,11 @@ class CapturaVideo:
             # --mode fuerza el modo de sensor exacto: garantiza que SIEMPRE
             # use el modo de sensor completo 1640x1232 y nunca caiga al
             # modo 640x480 (que recorta el campo). Formato: ancho:alto.
-            cmd[2:2] = ["--mode", f"{self.CAPTURA_ANCHO}:{self.CAPTURA_ALTO}"]
+            # Va justo despues de "rpicam-vid" (indice 1): insertarlo en el
+            # indice 2 lo metia entre "-t" y su valor "0", rpicam-vid
+            # rechazaba el comando y la captura SIEMPRE caia a flags basicos
+            # (sin --mode ni balance de blancos: imagen azul con el NoIR).
+            cmd[1:1] = ["--mode", f"{self.CAPTURA_ANCHO}:{self.CAPTURA_ALTO}"]
             if self.tuning_file:
                 cmd += ["--tuning-file", self.tuning_file]
             # Balance de blancos. --awbgains desactiva el AWB automatico de

@@ -19,6 +19,7 @@ Valida:
  10. CapturaVideo: --awbgains solo con awb custom
  11. CapturaVideo: flags basicos sin --mode, --awb ni --tuning-file
  12. CapturaVideo: tuning file inexistente se ignora, existente se usa
+ 13. CapturaVideo: cada flag queda seguido de su valor (regresion de --mode)
 """
 
 from __future__ import annotations
@@ -200,6 +201,31 @@ def _():
     assert _valor(cmd, "--awbgains") == "1.8,1.8"
     assert _valor(cmd, "--mode") == "1640:1232"
     assert cmd[-2:] == ["-o", "-"]
+
+
+@_test("Cada flag con valor queda seguido de su valor (avanzado y basico)")
+def _():
+    # Regresion: --mode se insertaba entre "-t" y "0" y rpicam-vid rechazaba
+    # el comando, asi que la captura siempre caia a modo basico.
+    cap = CapturaVideo(_config(captura_ev=0.5, captura_metering="spot"))
+    con_valor = {"-t", "--mode", "--width", "--height", "--framerate", "--codec",
+                 "--quality", "--ev", "--metering", "--awb", "--awbgains",
+                 "--tuning-file", "-o"}
+    for avanzado in (True, False):
+        cmd = cap._construir_comando(con_flags_avanzados=avanzado)
+        assert cmd[0] == "rpicam-vid"
+        i = 1
+        while i < len(cmd):
+            flag = cmd[i]
+            assert flag.startswith("-"), f"'{flag}' quedo suelto en {cmd}"
+            if flag in con_valor:
+                valor = cmd[i + 1]
+                assert valor == "-" or not valor.startswith("--"), \
+                    f"{flag} recibe '{valor}' como valor"
+                i += 2
+            else:
+                i += 1
+        assert _valor(cmd, "-t") == "0"
 
 
 @_test("Con defaults no se pasan --ev ni --metering")
